@@ -1,0 +1,27 @@
+name: Extract PT-BR catalog
+on:
+  push:
+    branches: [traducao-pt-br]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - name: Extract source strings
+        shell: pwsh
+        run: |
+          $tool = Join-Path $env:QT_ROOT_DIR 'bin/lupdate.exe'
+          & $tool src -recursive -ts translations/twisted-harness-designer_pt_BR.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pt-br-catalog
+          path: translations/twisted-harness-designer_pt_BR.ts
+          if-no-files-found: error
