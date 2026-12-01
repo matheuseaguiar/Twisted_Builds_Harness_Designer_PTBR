@@ -15,7 +15,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Test LinguistTools)
 # Source strings are English. To add a language, list it in I18N_TRANSLATED_LANGUAGES
 # (e.g. "de fr") and run: cmake --build <build dir> --target update_translations
 # (see translations/README.md).
-qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en)
+qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES pt_BR)
 
 # miniz (zip container for .tbh files). Downloaded at configure time only;
 # the application itself never touches the network.
