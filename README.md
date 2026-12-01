@@ -5,7 +5,7 @@
 ## Diferenças desta versão PT-BR
 
 - Catálogo de tradução da interface e configuração do idioma `pt_BR` na compilação.
-- README e apresentação do repositório em português brasileiro.
+- README e documentação do repositório traduzidos para português brasileiro.
 
 Diferenças futuras em relação ao projeto original serão registradas nesta seção.
 
