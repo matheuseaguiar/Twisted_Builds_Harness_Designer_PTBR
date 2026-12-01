@@ -122,8 +122,8 @@ de teste `screenshots`/`screenshot` em `tests/app`.
   5g), fora das linhas de outros fios, e no feixe do layout (`WireStripe::twist`); cálculo da
   hélice em `ui/Twist.*`. Último recurso da v0.1.1.
 - Ainda em aberto (fora dos marcos concluídos): interface para substituições manuais do percurso
-  dos fios (`routeSegmentIds`), desenhar fios/segmentos somente pelo teclado, traduções para
-  outros idiomas além do inglês.
+  dos fios (`routeSegmentIds`), desenhar fios/segmentos somente pelo teclado e traduções para
+  idiomas além do inglês e do português brasileiro (PT-BR), opção de idioma adicionada neste fork.
 - Preferências do usuário: polegadas por padrão (mm/cm opcionais, configuráveis em **Editar >
   Preferências**); trabalhar em uma branch por marco e integrar/enviar para `main` somente
   quando o usuário solicitar.
