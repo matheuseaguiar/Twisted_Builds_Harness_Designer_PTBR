@@ -1,56 +1,61 @@
-# `.tbh` file format
+# Formato do arquivo `.tbh`
 
-Current schema version: **2**. The extension and entry names are defined in
+Versão atual do esquema: **2**. A extensão e os nomes das entradas estão definidos em
 `src/core/io/FileFormat.h`.
 
-A `.tbh` file is a zip container of UTF-8 JSON documents. JSON is written indented with object
-keys sorted alphabetically, so the extracted documents diff cleanly in version control.
+Um arquivo `.tbh` é um contêiner ZIP com documentos JSON em UTF-8. O JSON é gravado com
+indentação e as chaves dos objetos são ordenadas alfabeticamente, facilitando a comparação dos
+documentos extraídos no controle de versão.
 
-Saving is atomic: the file is written to a temporary file next to the target, then renamed.
+O salvamento é atômico: o arquivo é gravado em um arquivo temporário ao lado do destino e, em
+seguida, renomeado.
 
-## Entries
+## Entradas
 
-| Entry             | Content                                                     |
-|-------------------|-------------------------------------------------------------|
-| `manifest.json`   | Schema version and timestamps. Required.                    |
-| `harness.json`    | Harness metadata and settings. Required.                    |
-| `connectors.json` | Array of connectors (with pins). Optional, default `[]`.    |
-| `wires.json`      | Array of wires. Optional, default `[]`.                     |
-| `cables.json`     | Array of cables grouping wires (twisted / shielded). Optional, default `[]`. Schema 4. |
-| `splices.json`    | Array of splices. Optional, default `[]`.                   |
-| `freeEnds.json`   | Array of free ends (flying leads, eyelets...). Optional, default `[]`. |
-| `layout.json`     | Layout: `{ "nodes": [...], "segments": [...], "notes": [...] }`. |
-| `schematic.json`  | Schematic sheets and placements (positions, collapse, visible rows, sheet). |
-| `library.json`    | Parts library entries this harness uses (embedded on save). |
-| `bom.json`        | BOM rows added by hand (the rest of the BOM is generated).  |
+| Entrada | Conteúdo |
+|---|---|
+| `manifest.json` | Versão do esquema e datas. Obrigatório. |
+| `harness.json` | Metadados e configurações do chicote. Obrigatório. |
+| `connectors.json` | Lista de conectores (com pinos). Opcional; padrão `[]`. |
+| `wires.json` | Lista de fios. Opcional; padrão `[]`. |
+| `cables.json` | Lista de cabos que agrupam fios (torcidos / blindados). Opcional; esquema 4. |
+| `splices.json` | Lista de emendas. Opcional; padrão `[]`. |
+| `freeEnds.json` | Lista de extremidades livres (rabichos, terminais olhal etc.). Opcional; padrão `[]`. |
+| `layout.json` | Layout: `{ "nodes": [...], "segments": [...], "notes": [...] }`. |
+| `schematic.json` | Folhas e posicionamento do esquema (coordenadas, estado recolhido, linhas visíveis, folha). |
+| `library.json` | Itens da biblioteca de peças usados por este chicote (incorporados ao salvar). |
+| `bom.json` | Linhas da lista de materiais (BOM) adicionadas manualmente; as demais são geradas. |
 
-Any other entry (for example from a newer version of the app) is kept byte-for-byte when
-the file is re-saved.
+Qualquer outra entrada (por exemplo, de uma versão mais recente do aplicativo) é mantida byte a
+byte quando o arquivo é salvo novamente.
 
-## Conventions
+## Convenções
 
-- **Ids** are stable strings (UUIDs for new items). References always use ids.
-- **Lengths** are millimeters, whatever the harness display unit. Keys end in `Mm`.
-- **Optional strings** are written as `""` when empty.
-- **Unknown keys** inside entity objects, `harness.json` and `settings` are preserved on save.
-  Unknown keys inside wire ends, `gauge`, `position` and the top level of `layout.json` are not.
-- Absent fields take their default. A field with the wrong JSON type is an error that names
-  the location, e.g. `connectors[1].pins[0]: field "label" must be a string.`
+- **IDs** são textos estáveis (UUIDs para novos itens). As referências sempre usam IDs.
+- **Comprimentos** são armazenados em milímetros, independentemente da unidade de exibição do
+  chicote. As chaves terminam em `Mm`.
+- **Textos opcionais** são gravados como `""` quando vazios.
+- **Chaves desconhecidas** dentro dos objetos de entidades, de `harness.json` e de `settings`
+  são preservadas ao salvar. Chaves desconhecidas dentro das extremidades dos fios, de `gauge`,
+  de `position` e no nível superior de `layout.json` não são preservadas.
+- Campos ausentes recebem o valor padrão. Se um campo tiver tipo JSON incorreto, o erro informa
+  sua localização, por exemplo: `connectors[1].pins[0]: field "label" must be a string.`
 
-## Validation on load
+## Validação ao abrir
 
-Loading fails with a message if:
+O carregamento é interrompido com uma mensagem de erro se:
 
-- the zip, the manifest, or any JSON entry cannot be read;
-- `schemaVersion` is missing, below 1, or newer than this build supports;
-- ids are duplicated within a collection (pins: within their connector);
-- a connector has fewer than 1 or more than 999 pins;
-- a wire end, a wire `routeSegmentIds` entry, a layout node `refId` or a segment node
-  reference points to something that does not exist, or a layout node `refId` does not
-  match its type, or two layout nodes reference the same item;
-- a segment connects a node to itself or has a negative length.
+- não for possível ler o ZIP, o manifesto ou alguma entrada JSON;
+- `schemaVersion` estiver ausente, for menor que 1 ou maior que a versão compatível com esta
+  compilação;
+- houver IDs duplicados em uma coleção (nos pinos, a verificação é feita dentro de cada conector);
+- um conector tiver menos de 1 ou mais de 999 pinos;
+- uma extremidade de fio, uma entrada de `routeSegmentIds`, um `refId` de nó do layout ou uma
+  referência a nó de segmento apontar para algo inexistente; um `refId` de nó do layout não
+  corresponder ao seu tipo; ou dois nós do layout referenciarem o mesmo item;
+- um segmento conectar um nó a ele mesmo ou tiver comprimento negativo.
 
-`wireTypeId` and `sleevingId` are library references and are not validated yet.
+As referências de biblioteca `wireTypeId` e `sleevingId` ainda não são validadas.
 
 ## `manifest.json`
 
@@ -63,7 +68,7 @@ Loading fails with a message if:
 }
 ```
 
-`createdAt` is kept across saves. `modifiedAt` is set on every save.
+`createdAt` é mantido entre salvamentos. `modifiedAt` é atualizado a cada salvamento.
 
 ## `harness.json`
 
@@ -88,14 +93,16 @@ Loading fails with a message if:
 }
 ```
 
-- `partNumber`: the harness part number, printed in the PDF title block. Added after schema 2
-  without a version bump: it is optional (absent = `""`), and older builds keep it on save
-  because unknown `harness.json` keys are preserved.
-- `units`: `in` | `mm` | `cm` (display unit only; default `in` when absent).
-- `twistTakeUpPercent` (schema 4, default 5): extra length for the twist of a built twisted
-  cable's conductors, as a percentage of each conductor's run (an approximate default).
-- `stripAllowanceMm` keys: `pin`, `splice`, `flyingLead`, `eyelet`, `ringTerminal`, `bare`.
-  A missing key means 0 mm.
+- `partNumber`: código de peça do chicote, impresso no quadro de identificação do PDF.
+  Foi adicionado depois do esquema 2 sem alterar o número da versão: é opcional (se ausente,
+  equivale a `""`), e compilações antigas o mantêm ao salvar porque chaves desconhecidas de
+  `harness.json` são preservadas.
+- `units`: `in` | `mm` | `cm` (apenas unidade de exibição; o padrão é `in` quando ausente).
+- `twistTakeUpPercent` (esquema 4, padrão 5): comprimento adicional para a torção dos
+  condutores de um cabo torcido montado pelo usuário, como porcentagem do percurso de cada
+  condutor (valor padrão aproximado).
+- Chaves de `stripAllowanceMm`: `pin`, `splice`, `flyingLead`, `eyelet`,
+  `ringTerminal`, `bare`. Uma chave ausente equivale a 0 mm.
 
 ## `connectors.json`
 
@@ -127,17 +134,18 @@ Loading fails with a message if:
 ```
 
 - `gender`: `none` | `male` | `female`.
-- `factory` (schema 3, optional, default `false`, written only when `true`): the connector is
-  part of an existing (factory) harness: drawn dashed, not counted in the BOM except the
-  terminals and seals of pins with non-factory wires, and left off pinouts unless such pins
-  exist.
-- `backshellPartNumber`, `strainReliefPartNumber` (schema 3, may be empty): the connector's
-  backshell and the strain relief fitted at it (e.g. a zip tie or clamp on the backshell),
-  counted in the BOM (strain relief with the layout ties).
-- Pin order in the array is the display order. Pin `label` is free text.
-- `isCavityPlug`: the cavity is fitted with a blind plug; `plugPartNumber` is that plug
-  (schema 3). The BOM counts plugs from `plugPartNumber` and, if set, a seal from
-  `sealPartNumber`.
+- `factory` (esquema 3, opcional, padrão `false`, gravado somente quando `true`): indica que
+  o conector pertence a um chicote existente (de fábrica). Ele é desenhado com linha tracejada,
+  não entra na BOM (exceto terminais e vedações dos pinos com fios que não sejam de fábrica) e
+  não aparece nas tabelas de pinagem, a menos que tenha esses pinos.
+- `backshellPartNumber`, `strainReliefPartNumber` (esquema 3, podem estar vazios): códigos de
+  peça da capa traseira do conector e do alívio de tração instalado nela (por exemplo, uma
+  abraçadeira plástica ou metálica). São contabilizados na BOM (o alívio de tração junto às
+  abraçadeiras do layout).
+- A ordem dos pinos na lista é a ordem de exibição. O rótulo do pino (`label`) é texto livre.
+- `isCavityPlug`: indica que a cavidade tem um tampão cego instalado; `plugPartNumber` é o
+  código desse tampão (esquema 3). A BOM contabiliza tampões por `plugPartNumber` e, se
+  preenchido, uma vedação por `sealPartNumber`.
 
 ## `wires.json`
 
@@ -159,28 +167,32 @@ Loading fails with a message if:
 ]
 ```
 
-- Wire end `type`: `pin` (`connectorId`, `pinId`), `splice` (`spliceId`) or `free`
-  (`freeEndId`, an entry of `freeEnds.json`).
+- Tipo (`type`) da extremidade do fio: `pin` (`connectorId`, `pinId`), `splice`
+  (`spliceId`) ou `free` (`freeEndId`, uma entrada de `freeEnds.json`).
 - `gauge.system`: `awg` | `mm2`.
-- `stripeColor`: `""` means no stripe.
-- `lengthOverrideMm`: omitted when there is no manual override.
-- `routeSegmentIds`: manual route override; empty means route automatically.
-- `circuitId` (schema 3): the circuit number printed on cut lists and pinouts. New wires
-  get `C` + the next number (three digits or more); it is free text and may be edited.
-  Duplicates load fine and are reported in the Problems panel.
-- `conductorKind`: written as `single` by schemas 1-3; no longer written, ignored on read.
-- `factory` (schema 3, optional, default `false`, written only when `true`): the wire is part
-  of an existing (factory) harness: drawn dashed, left out of the BOM, cut list and pinouts.
-- `leadA` / `leadB` (schema 3, optional, default `auto`, written only when not `auto`):
-  `left` | `right`, the lead of the splice or free end at that end the wire leaves from on
-  the schematic (the item's own left/right). `auto`: a splice wire meets the dot, a free end
-  wire the lead facing the wire's other end. Ignored on pin ends.
+- `stripeColor`: `""` significa que o fio não tem listra.
+- `lengthOverrideMm`: omitido quando não há comprimento definido manualmente.
+- `routeSegmentIds`: substituição manual do trajeto; lista vazia significa trajeto automático.
+- `circuitId` (esquema 3): número do circuito impresso nas listas de corte e tabelas de
+  pinagem. Fios novos recebem `C` seguido do próximo número (três algarismos ou mais); é texto
+  livre e pode ser editado. IDs duplicados são carregados normalmente e informados no painel
+  **Problemas**.
+- `conductorKind`: gravado como `single` nos esquemas 1 a 3; deixou de ser gravado e é ignorado
+  na leitura.
+- `factory` (esquema 3, opcional, padrão `false`, gravado somente quando `true`): indica que
+  o fio pertence a um chicote existente (de fábrica). Ele é desenhado com linha tracejada e não
+  entra na BOM, na lista de corte nem nas tabelas de pinagem.
+- `leadA` / `leadB` (esquema 3, opcional, padrão `auto`, gravados somente quando diferentes
+  de `auto`): `left` | `right`, lado da emenda ou extremidade livre de onde o fio sai no
+  esquema (lado esquerdo ou direito do próprio item). Em `auto`, o fio ligado a uma emenda
+  encontra o ponto; o fio ligado a uma extremidade livre usa o lado voltado para a outra
+  extremidade do fio. Ignorado nas extremidades ligadas a pinos.
 
 ## `cables.json`
 
-Schema 4. Each cable groups existing wires that run together: twisted, shielded, both, or a
-bought multi-conductor cable. Every conductor stays an ordinary wire in `wires.json`, with
-its own ends.
+Esquema 4. Cada cabo agrupa fios existentes que percorrem juntos: torcidos, blindados, ambos ou
+pertencentes a um cabo multicondutor comprado pronto. Cada condutor continua sendo um fio comum
+em `wires.json`, com suas próprias extremidades.
 
 ```json
 [
@@ -200,19 +212,20 @@ its own ends.
 ]
 ```
 
-- `wireIds`: the conductors, at least two, each once. A wire may be a conductor of several
-  cables (for example two twisted pairs, each a cable, plus an overall shielded cable holding
-  all four wires).
-- `twisted`: default `true`. `layLengthMm` (optional): length of one full twist, printed only.
-- `shieldWireId`: the shield (braid or foil) as a wire of its own, so each of its ends can go
-  to a pin, splice, eyelet or bare end. `""` = not shielded. A shield wire belongs to one
-  cable only and is never a conductor of any cable.
-- `source`: `built` (loose wires twisted / shielded by the builder) | `bought` (a ready-made
-  cable). `partNumber` and `jacketOdMm` (optional, outer diameter) describe a bought cable;
-  `shieldPartNumber` the braid or foil of a built one.
-- Loading refuses a cable with fewer than two wires, a missing or repeated wire, or a shield
-  that breaks the rules above. Deleting a wire removes it from its cables; a cable left with
-  fewer than two conductors is deleted.
+- `wireIds`: condutores do cabo, pelo menos dois, cada um listado uma única vez. Um fio pode
+  ser condutor de vários cabos (por exemplo, dois pares trançados, cada um definido como um
+  cabo, e um cabo blindado geral que agrupa os quatro fios).
+- `twisted`: padrão `true`. `layLengthMm` (opcional): comprimento de uma volta completa da
+  torção; usado apenas para exibição.
+- `shieldWireId`: a blindagem (malha ou folha) como um fio próprio, cujas extremidades podem
+  ser ligadas a um pino, emenda, terminal olhal ou extremidade sem terminal. `""` significa sem
+  blindagem. O fio de blindagem pertence a um único cabo e nunca é condutor de outro cabo.
+- `source`: `built` (fios soltos torcidos / blindados durante a montagem) | `bought` (cabo
+  pronto). `partNumber` e `jacketOdMm` (opcional, diâmetro externo) descrevem um cabo comprado;
+  `shieldPartNumber` identifica a malha ou folha de blindagem de um cabo montado.
+- O carregamento recusa um cabo com menos de dois fios, um fio inexistente ou repetido, ou uma
+  blindagem que não siga as regras acima. Ao excluir um fio, ele é removido dos cabos; se um
+  cabo ficar com menos de dois condutores, o cabo também será excluído.
 
 ## `splices.json`
 
@@ -220,26 +233,30 @@ its own ends.
 [ { "id": "sp1", "label": "S1", "partNumber": "" } ]
 ```
 
-- `symbol` (schema 3, optional, default `none`, written only when set): `ground` |
-  `chassisGround` | `power`, drawn on the schematic only so a ground or supply point stands
-  out. The splice itself (layout, BOM) does not change. Unknown values are refused.
+- `symbol` (esquema 3, opcional, padrão `none`, gravado somente quando definido): `ground` |
+  `chassisGround` | `power`. É exibido somente no esquema para destacar um ponto de aterramento
+  ou alimentação. A emenda em si (no layout e na BOM) não muda. Valores desconhecidos são
+  recusados.
 
 ## `freeEnds.json`
 
-A wire end that is not on a connector or splice. Placed on the schematic on its own; one or
-more wires end on it.
+Extremidade de fio que não está ligada a um conector nem a uma emenda. É posicionada
+individualmente no esquema; um ou mais fios podem terminar nela.
 
 ```json
 [ { "id": "fe1", "kind": "ringTerminal", "label": "GND", "terminalPartNumber": "RING-M6" } ]
 ```
 
-- `kind`: `flyingLead` | `eyelet` | `ringTerminal` | `bare` | `cut` (schema 3: where a wire
-  was cut, e.g. a factory wire cut to splice in an add-on; never counted in the BOM).
-- `symbol` (schema 3, optional): as on splices. With `power` the `label` names the supply,
-  e.g. `"12V+"`.
-- `pairedCutId` (schema 3, optional, `cut` ends only, written only when set): id of the other
-  cut end of the same cut (both ends share one layout point). Must name an existing free end.
-  Absent for cuts made before v0.1.1's pairing; such cut ends are joined by hand.
+- `kind`: `flyingLead` | `eyelet` | `ringTerminal` | `bare` | `cut` (esquema 3:
+  ponto onde um fio foi cortado, por exemplo, um fio de fábrica seccionado para receber uma
+  derivação; não entra na BOM).
+- `symbol` (esquema 3, opcional): igual ao de emendas. Com `power`, o campo `label` indica
+  a alimentação, por exemplo, `"12V+"`.
+- `pairedCutId` (esquema 3, opcional, somente para extremidades `cut`, gravado somente quando
+  definido): ID da outra extremidade do mesmo corte (as duas extremidades compartilham um ponto
+  no layout). Deve indicar uma extremidade livre existente. Ausente nos cortes criados antes do
+  pareamento introduzido na v0.1.1; nesses arquivos, as extremidades do corte são conectadas
+  manualmente.
 
 ## `layout.json`
 
@@ -266,43 +283,46 @@ more wires end on it.
 }
 ```
 
-- Node `type`: `connector` | `branch` | `splice` | `flyingLead` | `eyelet`. `refId` is the
-  connector id (`connector`), splice id (`splice`), or free end id (`flyingLead`, `eyelet`;
-  eyelet is also used for ring terminals). `branch`
-  nodes have no reference. Any node may have an empty `refId` (unassigned).
-- `sharedRefIds` (optional, `splice`, `flyingLead` and `eyelet` nodes only): further splice
-  or free end ids at the same point in the loom as the node's own `refId`: splices side by
-  side (the same distance from a connector), or the two cut ends of a cut wire. Written only
-  when non-empty. The node must have a non-empty `refId`. Files written before v0.1.1 name
-  this list `sharedSpliceIds` (splice ids only); it is still read.
-- At most one node may reference the same item (through `refId` or `sharedSpliceIds`).
-- `position` is for drawing only. `lengthMm` is the entered branch length and is
-  authoritative.
-- `sleevingCoverage`: only `full` in schema 1.
-- `addOnSleeving` (optional, default `false`, written only when `true`): on a segment that
-  carries only factory wires, the sleeving is added by this build (e.g. over a cut and splice
-  into the factory harness) and counts in the BOM. Without it such a segment's sleeving is
-  taken to be the factory harness's own and left out. Older versions keep the key unread.
-- `bend` (optional, drawing only): the segment is drawn as a quadratic Bezier curve whose
-  control point is `A + x * (B - A) + y * n`, where A and B are the positions of `nodeA`
-  and `nodeB` and `n = (-(B - A).y, (B - A).x)` (B - A turned 90 degrees). Being relative
-  to the ends, the curve follows when the nodes move. Absent = straight. `{ "x": 0.5,
-  "y": 0 }` is also straight. It does not affect `lengthMm`.
-- `notes` (optional): free text on the layout canvas: `{ "id", "text", "position" }`.
-  `position` is the top left of the text; drawing only. Note ids are unique across
-  `layout.json` and `schematic.json`.
-- `bend` and `notes` (here and in `schematic.json`) were added without a `schemaVersion`
-  change: files without them load as before.
-- `accessories` (schema 3): things fitted along the loom and counted in the BOM. `kind`:
-  `label` (an identification label; `text` is what is printed on it, `coverSleevingId` +
-  `coverLengthMm` an optional protective cover such as clear heat shrink, counted in the
-  sleeving totals) or `tie` (zip tie / strain relief; no cover). Each sits on `segmentId`,
-  `offsetMm` from the segment's `nodeA` along its entered length. `partNumber`, `notes` free
-  text. The segment must exist.
+- Tipo (`type`) do nó: `connector` | `branch` | `splice` | `flyingLead` | `eyelet`.
+  `refId` é o ID do conector (`connector`), da emenda (`splice`) ou da extremidade livre
+  (`flyingLead`, `eyelet`; `eyelet` também é usado para terminais olhal). Nós `branch` não
+  têm referência. Qualquer nó pode ter um `refId` vazio (sem item atribuído).
+- `sharedRefIds` (opcional, somente para nós `splice`, `flyingLead` e `eyelet`): IDs
+  adicionais de emendas ou extremidades livres no mesmo ponto do chicote que o `refId` do nó:
+  emendas lado a lado (à mesma distância de um conector) ou as duas extremidades de um fio
+  cortado. Gravado somente quando não está vazio. O nó deve ter um `refId` preenchido. Arquivos
+  anteriores à v0.1.1 usam a chave `sharedSpliceIds` (somente IDs de emendas); ela continua
+  sendo lida.
+- No máximo um nó pode referenciar o mesmo item (por meio de `refId` ou `sharedSpliceIds`).
+- `position` serve apenas para desenhar. `lengthMm` é o comprimento informado para o ramal e
+  é o valor válido para os cálculos.
+- `sleevingCoverage`: somente `full` no esquema 1.
+- `addOnSleeving` (opcional, padrão `false`, gravado somente quando `true`): indica que o
+  revestimento de um segmento que contém apenas fios de fábrica será instalado nesta montagem
+  (por exemplo, sobre um corte e emenda feitos no chicote original) e entrará na BOM. Sem essa
+  chave, o revestimento do segmento é considerado parte do chicote de fábrica e fica fora da BOM.
+  Versões antigas mantêm a chave sem interpretá-la.
+- `bend` (opcional, apenas para desenho): o segmento é desenhado como uma curva quadrática de
+  Bézier cujo ponto de controle é `A + x * (B - A) + y * n`, em que A e B são as posições de
+  `nodeA` e `nodeB`, e `n = (-(B - A).y, (B - A).x)` (`B - A` girado em 90 graus).
+  Como é relativo às extremidades, a curva acompanha o movimento dos nós. Se ausente, o trecho
+  é reto. `{ "x": 0.5, "y": 0 }` também representa um trecho reto. Isso não afeta `lengthMm`.
+- `notes` (opcional): texto livre na área de desenho do layout, no formato
+  `{ "id", "text", "position" }`. `position` é o canto superior esquerdo do texto; serve apenas
+  para desenho. IDs das notas são únicos entre `layout.json` e `schematic.json`.
+- `bend` e `notes` (aqui e em `schematic.json`) foram adicionados sem alterar
+  `schemaVersion`: arquivos sem esses campos continuam sendo carregados normalmente.
+- `accessories` (esquema 3): itens instalados ao longo do chicote e contabilizados na BOM.
+  `kind`: `label` (etiqueta de identificação; `text` é o texto impresso; `coverSleevingId` +
+  `coverLengthMm` indicam uma proteção opcional, como tubo termoencolhível transparente,
+  contabilizada nos totais de revestimento) ou `tie` (abraçadeira plástica / alívio de tração;
+  sem proteção). Cada item fica em `segmentId`, com deslocamento `offsetMm` a partir de
+  `nodeA`, ao longo do comprimento informado. `partNumber` e `notes` são textos livres.
+  O segmento precisa existir.
 
 ## `schematic.json`
 
-Presentation only: where items sit on the schematic canvas.
+Somente apresentação: posição dos itens na área de desenho do esquema.
 
 ```json
 {
@@ -315,47 +335,56 @@ Presentation only: where items sit on the schematic canvas.
 }
 ```
 
-- Keys are connector, splice or free end ids.
-- A key that is a wire id holds a dragged wire route: `x` is the scene x of the wire's
-  vertical run (`y`, `collapsed` and `maxVisibleRows` are unused). Wires without one route
-  their vertical run halfway between the ends. Older versions drop these entries on load,
-  so the file stays readable; no `schemaVersion` change.
-- `maxVisibleRows`: connector rows shown before the box scrolls; `0` shows all rows.
-- `sheets` (optional): the schematic's sheets (pages), in order:
-  `[ { "id": "sheet1", "name": "Engine" }, { "id": "k3f9", "name": "" } ]`. An empty
-  `name` displays as "Sheet N" by position. Missing or empty means one sheet with id
-  `sheet1`. Sheet ids must be unique. Each sheet has its own canvas coordinates.
-- `sheet` (optional, on connector, splice and free end placements and on schematic notes):
-  the id of the sheet the item is on. Missing, empty or an id that names no sheet means the
-  first sheet (unknown ids are cleared on load). Wire route placements have none: a wire is
-  drawn on the sheets of its ends, and as a lead to an off-sheet tag where they differ.
-- `alsoOn` (optional, on connector, splice and free end placements): further sheets the
-  same item is shown on, with its position on each: `{ "k3f9": { "x": 0, "y": 40 } }`. The
-  item stays one item (one connector or splice in the layout and BOM); `x`/`y`/`sheet` are
-  its home sheet. Entries naming no sheet, or the home sheet, are dropped on load.
-- A key `<wire id>#sheet` holds the sheets a wire is shown on: `sheet` (the one it was
-  drawn on) plus `alsoOn` keys for further sheets (their `x`/`y` are unused). It stays one
-  wire. It is drawn in full on each of those sheets that shows both its ends; without any,
-  on the first sheet (in order) showing both; else as a lead to an off-sheet tag at each
-  end. Dropped on load when the wire or its `sheet` is gone.
-- A dragged wire route (key = wire id) is kept per sheet the same way: `x` on its `sheet`,
-  `alsoOn` for the others.
-- `sheets`, `sheet`, `alsoOn` and `#sheet` keys were added without a `schemaVersion` change: older files load as one
-  sheet, and older versions keep the keys but draw every sheet on one canvas.
-- `notes` (optional): free text on the schematic canvas, same shape as the layout notes:
+- As chaves são IDs de conectores, emendas ou extremidades livres.
+- Uma chave que seja o ID de um fio contém o trajeto do fio arrastado: `x` é a coordenada x
+  da linha vertical do fio na cena (`y`, `collapsed` e `maxVisibleRows` não são usados).
+  Fios sem essa entrada têm a linha vertical posicionada no meio do caminho entre as
+  extremidades. Versões antigas descartam essas entradas ao abrir; o arquivo continua legível,
+  sem alteração de `schemaVersion`.
+- `maxVisibleRows`: número de linhas de pino exibidas antes de a caixa do conector rolar;
+  `0` mostra todas.
+- `sheets` (opcional): folhas (páginas) do esquema, na ordem de exibição:
+  `[ { "id": "sheet1", "name": "Engine" }, { "id": "k3f9", "name": "" } ]`. Se `name` estiver
+  vazio, é exibido "Sheet N", conforme a posição da folha. Se ausente ou vazio, existe uma única
+  folha com ID `sheet1`. Os IDs das folhas devem ser únicos. Cada folha tem suas próprias
+  coordenadas de desenho.
+- `sheet` (opcional, em posicionamentos de conectores, emendas e extremidades livres, e em
+  notas do esquema): ID da folha do item. Se ausente, vazio ou inexistente, o item fica na
+  primeira folha (IDs desconhecidos são apagados ao abrir). Posicionamentos de trajeto de fio
+  não têm esse campo: o fio é desenhado nas folhas de suas extremidades e, se elas estiverem em
+  folhas diferentes, como um trecho até uma etiqueta de extremidade fora da folha.
+- `alsoOn` (opcional, em posicionamentos de conectores, emendas e extremidades livres):
+  folhas adicionais em que o mesmo item aparece, com sua posição em cada uma:
+  `{ "k3f9": { "x": 0, "y": 40 } }`. O item continua sendo único (um conector ou emenda no
+  layout e na BOM); `x`/`y`/`sheet` indicam sua folha de origem. Entradas que indiquem uma
+  folha inexistente ou a folha de origem são descartadas ao abrir.
+- Uma chave `<wire id>#sheet` lista as folhas em que um fio aparece: `sheet` (a folha em que
+  foi desenhado) e as chaves `alsoOn` para outras folhas (os valores `x`/`y` não são usados).
+  O fio continua sendo único. É desenhado por inteiro em cada folha que mostra as duas
+  extremidades; se nenhuma mostrar ambas, aparece na primeira folha (na ordem da lista) que
+  mostrar as duas; caso contrário, cada extremidade é ligada a uma etiqueta de extremidade fora
+  da folha. A entrada é descartada ao abrir se o fio ou sua `sheet` tiver sido removido.
+- O trajeto de um fio arrastado (chave = ID do fio) é mantido por folha da mesma maneira:
+  `x` na folha indicada por `sheet`, e `alsoOn` para as demais.
+- `sheets`, `sheet`, `alsoOn` e as chaves `#sheet` foram adicionadas sem alterar
+  `schemaVersion`: arquivos antigos são abertos com uma única folha, e versões antigas mantêm
+  as chaves, mas desenham todas as folhas na mesma área.
+- `notes` (opcional): texto livre na área do esquema, com a mesma estrutura das notas do layout:
   `[ { "id": "note2", "position": { "x": 500, "y": -80 }, "text": "Check ECU pinout" } ]`.
-- `frame` (schema 3, optional, schematic notes only): `{ "width": 320, "height": 200 }`
-  makes the note an outline, e.g. around the connectors of one assembly: a dashed box of
-  that size from `position`, with `text` as its title (may be empty). Both sizes must be
-  greater than zero. Older versions keep the key and draw the title as a plain note.
-- Items without a placement are laid out automatically when the file is opened.
-- Placements whose item no longer exists are dropped on load.
+- `frame` (esquema 3, opcional, somente para notas do esquema): `{ "width": 320, "height": 200 }`
+  transforma a nota em um contorno, por exemplo, para agrupar os conectores de um conjunto: uma
+  caixa tracejada dessas dimensões, a partir de `position`, com `text` como título (pode estar
+  vazio). As duas dimensões devem ser maiores que zero. Versões antigas mantêm a chave e exibem
+  o título como uma nota simples.
+- Itens sem posicionamento são organizados automaticamente ao abrir o arquivo.
+- Posicionamentos cujo item não existe mais são descartados ao abrir.
 
 ## `library.json`
 
-The wire types, sleeving and connector parts the harness references, copied from the user's parts library
-on every save so the file opens the same on another machine. The same format is used for
-the per-user library file (`library.json` in the app data folder).
+Tipos de fio, revestimentos e peças de conector referenciados pelo chicote, copiados da
+biblioteca de peças do usuário a cada salvamento para que o arquivo seja aberto da mesma forma
+em outro computador. A biblioteca por usuário (arquivo `library.json` na pasta de dados do
+aplicativo) usa o mesmo formato.
 
 ```json
 {
@@ -378,15 +407,16 @@ the per-user library file (`library.json` in the app data folder).
 }
 ```
 
-- Wires reference a wire type by `wireTypeId`; segments reference sleeving by `sleevingId`.
-- `kind`: `braided` | `splitLoom` | `heatShrink` | `other`. `recoveredDiameterMm` is only
-  meaningful for heat shrink and is omitted otherwise.
-- `approximate: true` marks shipped seed values the user has not verified; the app labels
-  them as approximate.
-- When opening, the user's own library wins for ids present in both; embedded entries fill
-  in ids the user's library lacks.
+- Os fios referenciam o tipo de fio por `wireTypeId`; os segmentos referenciam o revestimento
+  por `sleevingId`.
+- `kind`: `braided` | `splitLoom` | `heatShrink` | `other`. `recoveredDiameterMm` só
+  se aplica a tubos termoencolhíveis e é omitido nos demais casos.
+- `approximate: true` identifica valores iniciais distribuídos com o aplicativo que o usuário
+  ainda não verificou; o aplicativo os identifica como aproximados.
+- Ao abrir o arquivo, a biblioteca do usuário tem prioridade para IDs presentes em ambas.
+  As entradas incorporadas preenchem os IDs ausentes na biblioteca do usuário.
 
-### Connector parts (`connectorParts`, `pinParts`; v0.1.1)
+### Peças de conectores (`connectorParts`, `pinParts`; v0.1.1)
 
 ```json
 {
@@ -408,23 +438,25 @@ the per-user library file (`library.json` in the app data folder).
 }
 ```
 
-(Example values for the format only, not verified part data.)
+(Valores de exemplo somente para ilustrar o formato; os dados das peças não foram verificados.)
 
-- Connector parts are identified by `partNumber`, unique per list; pin parts by `kind`
-  (`terminal` | `seal` | `plug`) plus `partNumber`. Connectors and pins refer to them by the
-  part numbers they store (`partNumber`, `terminalPartNumber`, `sealPartNumber`,
-  `plugPartNumber`, free end `terminalPartNumber`); those are what is embedded on save.
-- `cavityLabels`: one per cavity, in order. `terminals` / `seals` / `plugs`: part numbers made
-  for this housing.
-- `wireMin` / `wireMax`: conductor sizes the terminal takes (AWG or mm2, compared by
-  cross-section; either order). `insulationMinMm` / `insulationMaxMm`: insulation outer
-  diameter range. Each is omitted when not specified.
-- Older readers ignore these keys; files using them are schema 3.
+- Peças de conector são identificadas por `partNumber`, único em cada lista; peças de pino,
+  por `kind` (`terminal` | `seal` | `plug`) mais `partNumber`. Conectores e pinos as
+  referenciam pelos códigos de peça que armazenam (`partNumber`, `terminalPartNumber`,
+  `sealPartNumber`, `plugPartNumber` e `terminalPartNumber` da extremidade livre); são esses
+  dados que são incorporados ao salvar.
+- `cavityLabels`: uma identificação por cavidade, na ordem. `terminals` / `seals` / `plugs`:
+  códigos de peça compatíveis com essa carcaça.
+- `wireMin` / `wireMax`: bitolas de condutor aceitas pelo terminal (AWG ou mm2, comparadas
+  pela área da seção transversal; podem estar em qualquer ordem).
+  `insulationMinMm` / `insulationMaxMm`: faixa do diâmetro externo da isolação. Cada campo é
+  omitido quando não especificado.
+- Leitores antigos ignoram essas chaves; arquivos que as usam são do esquema 3.
 
 ## `bom.json`
 
-Only the rows the user adds by hand are stored; wire, sleeving and part lines are generated
-from the model every time.
+Somente as linhas adicionadas manualmente pelo usuário são armazenadas; linhas de fios,
+revestimentos e peças são geradas novamente a partir do modelo a cada vez.
 
 ```json
 {
@@ -435,47 +467,52 @@ from the model every time.
 }
 ```
 
-## Schema changes
+## Alterações do esquema
 
-Bump `kSchemaVersion` and add a `migrate_vN_to_vN+1` step to `src/core/io/Migrations.cpp`
-for every change older readers cannot handle. Files with a newer schema than the build
-supports are refused, never silently downgraded.
+Incremente `kSchemaVersion` e adicione uma etapa `migrate_vN_to_vN+1` a
+`src/core/io/Migrations.cpp` para cada alteração incompatível com leitores antigos. Arquivos
+com um esquema mais novo que o aceito pela compilação são recusados, nunca rebaixados
+silenciosamente.
 
-### History
+### Histórico
 
-- **2**: free ends became entities in `freeEnds.json`. In schema 1 a wire end held the free
-  end itself (`{ "type": "free", "kind", "label", "terminalPartNumber" }`), and its schematic
-  placement and layout node used the key `<wireId>/a` or `<wireId>/b`. The 1 to 2 migration
-  gives each such end an id, moves it to `freeEnds.json`, and rewrites the wire end, the
-  placement key and the layout `refId`.
-- **3** (v0.1.1): pins gained `plugPartNumber`. Schema 2 files kept a cavity plug's part
-  number in `sealPartNumber`; the 2 to 3 migration moves it to `plugPartNumber` on pins with
-  `isCavityPlug` and clears the seal. Wires gained `circuitId`; the migration numbers
-  wires without one C001, C002, ... in file order. Other v0.1.1 schema additions also go in
-  schema 3: `factory` on connectors and wires, the `cut` free end kind, wire
-  `leadA`/`leadB`, splice and free end `symbol`, cut end `pairedCutId` and schematic note `frame` (no migration;
-  absent means not factory, `auto` leads, no symbol and a plain note).
-- **4** (v0.1.1): `cables.json` (twisted / shielded cables). Nothing to migrate; the bump
-  keeps older versions, which would carry `cables.json` along unread, from editing its wires
-  away. Wires no longer write `conductorKind`.
+- **2**: extremidades livres passaram a ser entidades em `freeEnds.json`. No esquema 1, a
+  extremidade ficava diretamente no fio (`{ "type": "free", "kind", "label", "terminalPartNumber" }`),
+  e o posicionamento no esquema e o nó do layout usavam a chave `<wireId>/a` ou `<wireId>/b`.
+  A migração de 1 para 2 atribui um ID a cada extremidade, move-a para `freeEnds.json` e
+  reescreve a extremidade do fio, a chave do posicionamento e o `refId` do layout.
+- **3** (v0.1.1): pinos passaram a ter `plugPartNumber`. Arquivos do esquema 2 armazenavam o
+  código do tampão de cavidade em `sealPartNumber`; a migração de 2 para 3 move esse dado para
+  `plugPartNumber` nos pinos com `isCavityPlug` e limpa o campo de vedação. Fios passaram a
+  ter `circuitId`; a migração numera os fios sem esse campo como C001, C002 etc., na ordem do
+  arquivo. Outras adições da v0.1.1 também pertencem ao esquema 3: `factory` em conectores e
+  fios, o tipo de extremidade livre `cut`, `leadA`/`leadB` nos fios, `symbol` em emendas e
+  extremidades livres, `pairedCutId` nas extremidades de corte e `frame` em notas do esquema
+  (sem migração; se ausentes, significam não original, lado automático, sem símbolo e nota
+  simples).
+- **4** (v0.1.1): `cables.json` (cabos torcidos / blindados). Não há dados para migrar; o
+  incremento impede que versões antigas — que manteriam `cables.json` sem interpretar — editem
+  os fios do arquivo. Os fios deixaram de gravar `conductorKind`.
 
-## Parts CSV import (Parts Library > Import Parts CSV...)
+## Importação de CSV de peças (Biblioteca de peças > Importar CSV de peças...)
 
-Not part of `.tbh` files: a spreadsheet format for adding connector parts to the user's
-library (`src/core/io/PartsCsv.h`). One row per part; the first line names the columns, in
-any order (case and anything in parentheses ignored; unknown columns ignored). Comma or
-semicolon separated, quotes allowed, UTF-8. *Save CSV Template...* writes an example.
+Este recurso não faz parte dos arquivos `.tbh`: é um formato de planilha para adicionar peças
+de conectores à biblioteca do usuário (`src/core/io/PartsCsv.h`). Cada linha representa uma
+peça; a primeira linha indica as colunas, que podem estar em qualquer ordem (diferenças entre
+maiúsculas e minúsculas e textos entre parênteses são ignorados; colunas desconhecidas também).
+O arquivo pode usar vírgulas ou ponto e vírgula como separadores, aceita aspas e deve estar em
+UTF-8. **Salvar modelo CSV...** grava um exemplo.
 
-| Column | Used for | Value |
+| Coluna | Usada para | Valor |
 |---|---|---|
-| Type | all (required) | `housing`, `terminal`, `seal` or `plug` |
-| Part number | all (required) | replaces a library entry with the same number (and kind) |
-| Manufacturer, Description | all | text |
-| Family, Contacts | housings | text; `male`/`pins`, `female`/`sockets` or `none` |
-| Cavities | housings (required) | label pattern: `1-12`, `A1-A8, B1-B8` |
-| Terminals, Seals, Plugs | housings | part numbers separated by `;` or `,` |
-| Wire from, Wire to | terminals | `20 AWG`, `0.5 mm2`; no unit = AWG |
-| Insulation min, Insulation max | terminals, seals | outer diameter in mm |
+| Tipo | Todos (obrigatório) | `housing`, `terminal`, `seal` ou `plug` |
+| Código de peça | Todos (obrigatório) | Substitui item da biblioteca com o mesmo código e tipo |
+| Fabricante, Descrição | Todos | Texto |
+| Família, Contatos | Carcaças | Texto; `male`/`pins`, `female`/`sockets` ou `none` |
+| Cavidades | Carcaças (obrigatório) | Padrão de identificações: `1-12`, `A1-A8, B1-B8` |
+| Terminais, Vedações, Tampões | Carcaças | Códigos de peça separados por `;` ou `,` |
+| Bitola inicial, Bitola final | Terminais | `20 AWG`, `0.5 mm2`; sem unidade, considera AWG |
+| Isolação mín., Isolação máx. | Terminais, vedações | Diâmetro externo em mm |
 
-Rows with a problem are skipped and listed by line number. Imported parts are not marked
-approximate.
+Linhas com problemas são ignoradas e listadas pelo número da linha. As peças importadas não são
+marcadas como aproximadas.
