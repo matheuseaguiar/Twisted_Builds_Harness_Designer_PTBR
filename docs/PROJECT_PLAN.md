@@ -1,229 +1,276 @@
 # Twisted Builds Harness Designer
 
-Free, open-source (GPLv3), fully local wiring harness design software for Linux, Windows and macOS.
-Built with Qt 6 + C++ (Widgets). No cloud, no accounts, no telemetry.
+Programa livre e de código aberto (GPLv3), totalmente local, para projeto de chicotes elétricos
+automotivos em Linux, Windows e macOS. Desenvolvido com Qt 6 + C++ (Widgets). Sem nuvem, contas
+ou telemetria.
 
-> **Handoff note for Claude CLI:** This file is the source of truth for scope and architecture.
-> Read it fully before writing code. Work one milestone at a time (see "Milestones"), on its own
-> branch, with tests. Ask before changing anything under "Decisions already made".
+> **Nota de transferência para o Claude CLI:** este arquivo é a referência principal para o escopo e
+> a arquitetura. Leia-o por completo antes de escrever código. Trabalhe em um marco por vez
+> (consulte "Marcos"), em uma branch própria e com testes. Antes de alterar algo em "Decisões já
+> tomadas", peça confirmação.
 
 ---
 
-## 1. Purpose
+## 1. Objetivo
 
-Free, fully local wiring harness design software. The user designs a wiring harness in
-three linked views that share one data model:
+Software livre e totalmente local para projetar chicotes elétricos. O usuário projeta um chicote
+em três visualizações vinculadas que compartilham um único modelo de dados:
 
-1. **Schematic** - connectors, pins, circuits, wire color/stripe/gauge.
-2. **Layout** - physical routing: branch points, connectors, flying leads, eyelets/ring terminals,
-   branch lengths. Drives wire-length and bundle-diameter calculations.
-3. **BOM** - wire lengths, sleeving, connectors, terminals, seals, etc.
+1. **Esquema** — conectores, pinos, circuitos, cor do fio, listra e bitola.
+2. **Layout** — percurso físico: pontos de derivação, conectores, rabichos, terminais olhal,
+   terminais de anel e comprimentos dos ramais. Serve de base para os cálculos de comprimento dos
+   fios e diâmetro do feixe.
+3. **BOM** — comprimentos dos fios, revestimentos, conectores, terminais, vedações etc.
 
-Businesses will use this for private designs, so everything stays on the local machine. There must
-be **no network code at all** in the application (no update checks, no analytics, no crash upload).
+Empresas usarão o programa em projetos privados; portanto, todos os dados permanecem no computador
+local. O aplicativo não deve conter **nenhum código de rede** (sem verificação de atualizações,
+análises de uso ou envio de relatórios de falha).
 
-## 2. Decisions already made
+## 2. Decisões já tomadas
 
-- Name: **Twisted Builds Harness Designer** (working repo name: `twisted-harness-designer`)
-- License: **GPLv3-or-later** (forks stay open). Put `LICENSE` in the repo root and an
-  `// SPDX-License-Identifier: GPL-3.0-or-later` header in every source file.
-- Toolkit: **Qt 6, C++20, CMake, Qt Widgets** (QGraphicsView/QGraphicsScene for the editors).
-  Modern look comes from a custom theme (dark + light), not from QML.
-- Version control: GitHub. GitHub Actions CI on Linux, Windows, macOS is deferred to M6
-  (added together with the installer/release workflows); until then, test locally.
-- File extension: **`.tbh`** (default; easy to change in one constant - see section 6).
-- Develop in Qt Creator (CMake project). Qt Designer `.ui` files are allowed for dialogs and
-  panels; the canvas editors are code.
+- Nome: **Twisted Builds Harness Designer** (nome de trabalho do repositório:
+  `twisted-harness-designer`).
+- Licença: **GPLv3 ou posterior** (forks continuam de código aberto). Mantenha `LICENSE` na raiz
+  do repositório e o cabeçalho `// SPDX-License-Identifier: GPL-3.0-or-later` em cada arquivo
+  de código-fonte.
+- Ferramentas: **Qt 6, C++20, CMake e Qt Widgets** (QGraphicsView/QGraphicsScene para os
+  editores). A aparência moderna vem de um tema personalizado (escuro e claro), não de QML.
+- Controle de versão: GitHub. A integração contínua do GitHub Actions para Linux, Windows e macOS
+  foi adiada para o marco M6 (junto com os fluxos de instalador e publicação); até lá, os testes
+  são locais.
+- Extensão de arquivo: **`.tbh`** (padrão; pode ser alterada em uma única constante — consulte
+  a seção 6).
+- Desenvolver no Qt Creator (projeto CMake). Arquivos Qt Designer `.ui` são permitidos em
+  diálogos e painéis; os editores de tela são implementados em código.
 
-## 3. Non-goals (for v1)
+## 3. Fora do escopo (versão 1)
 
-- No cloud sync, accounts, sharing service or collaboration.
-- No automatic wire routing or DRC beyond simple sanity warnings.
-- No multi-conductor cables / twisted pairs / shielded cable (planned v2; keep the data model
-  extensible, see section 5.6).
-- No connector 3D models.
+- Sincronização em nuvem, contas, serviço de compartilhamento ou colaboração.
+- Roteamento automático de fios ou verificações de regras de projeto (DRC) além de avisos básicos.
+- Cabos multicondutores, pares trançados e cabos blindados (planejados para a versão 2; manter
+  o modelo de dados preparado para extensões, conforme seção 5.6).
+- Modelos 3D de conectores.
 
-## 4. Architecture
+## 4. Arquitetura
 
 ```
 twisted-harness-designer/
   CMakeLists.txt
   LICENSE                      (GPLv3)
   README.md
-  CLAUDE.md                    (copy of section 12 of this file)
+  CLAUDE.md                    (cópia da seção 12 deste arquivo)
   docs/
-    PROJECT_PLAN.md            (this file)
+    PROJECT_PLAN.md            (este arquivo)
     file-format.md
   src/
-    core/                      (static lib: tbh_core, links Qt6::Core ONLY - no Gui/Widgets)
+    core/                      (biblioteca estática: tbh_core; vincula SOMENTE a Qt6::Core, sem Gui/Widgets)
       model/                   (Harness, Connector, Pin, Wire, Splice, LayoutNode, LayoutSegment...)
-      calc/                    (wire length, bundle diameter, sleeving selection, highlight sets)
-      bom/                     (BOM generation, CSV export)
-      io/                      (.tbh read/write, schema versioning + migrations)
-      library/                 (wire types, sleeving, connector/terminal libraries)
-    app/                       (executable: links tbh_core + Qt6::Widgets)
-      ui/                      (main window, docks, dialogs, theme)
-      schematic/               (QGraphicsScene items + tools for the schematic editor)
-      layout/                  (QGraphicsScene items + tools for the layout editor)
-      bom/                     (BOM table view + export dialogs)
-      commands/                (QUndoCommand subclasses)
+      calc/                    (comprimento de fios, diâmetro do feixe, seleção de revestimento, conjuntos destacados)
+      bom/                     (geração da BOM, exportação CSV)
+      io/                      (leitura/gravação .tbh, versões do esquema e migrações)
+      library/                 (tipos de fios, revestimentos, bibliotecas de conectores/terminais)
+    app/                       (executável: vincula tbh_core + Qt6::Widgets)
+      ui/                      (janela principal, painéis encaixáveis, diálogos, tema)
+      schematic/               (itens QGraphicsScene + ferramentas do editor de esquema)
+      layout/                  (itens QGraphicsScene + ferramentas do editor de layout)
+      bom/                     (tabela da BOM + diálogos de exportação)
+      commands/                (subclasses de QUndoCommand)
   resources/
-    themes/ icons/ default-library/   (JSON seed libraries)
+    themes/ icons/ default-library/   (bibliotecas JSON de valores iniciais)
   tests/
-    core/                      (Qt Test, run through CTest)
+    core/                      (Qt Test, executado pelo CTest)
     app/
   .github/workflows/           (ci.yml, release.yml)
 ```
 
-Rules that follow from this:
+Regras decorrentes dessa arquitetura:
 
-- **`tbh_core` must not depend on Qt Gui/Widgets.** All math, model, BOM and file I/O live there
-  and are unit-tested headless.
-- **One model, many views.** Scenes never own data. They render the model and issue
-  `QUndoCommand`s that mutate it. The model emits signals; views update from signals.
-- **Every user edit is a QUndoCommand** from the first milestone. No exceptions.
-- **Selection/highlight state** is a shared `SelectionModel` so a click in either editor drives
-  both views.
-- Pin a Qt version (Qt 6.8 LTS or newer) in CMake and CI. Use `find_package(Qt6 ...)`.
+- **`tbh_core` não pode depender de Qt Gui/Widgets.** Todos os cálculos, o modelo, a BOM e a
+  entrada/saída de arquivos ficam nessa camada e são testados sem interface gráfica.
+- **Um modelo, várias visualizações.** As cenas não são proprietárias dos dados: elas exibem o
+  modelo e emitem `QUndoCommand` para alterá-lo. O modelo emite sinais; as visualizações se
+  atualizam a partir deles.
+- **Toda edição do usuário é um `QUndoCommand`** desde o primeiro marco, sem exceções.
+- **Estado de seleção/destaque** é compartilhado por um `SelectionModel`; clicar em qualquer
+  editor atualiza as duas visualizações.
+- Fixar no CMake e na integração contínua uma versão do Qt (Qt 6.8 LTS ou posterior). Usar
+  `find_package(Qt6 ...)`.
 
-## 5. Data model
+## 5. Modelo de dados
 
-All entities have a stable `id` (UUID string). References between entities use ids, never pointers
-or indexes, so files survive reordering.
+Todas as entidades têm um `id` estável (texto UUID). As referências entre entidades usam IDs,
+nunca ponteiros ou índices, para que os arquivos continuem válidos quando a ordem mudar.
 
-### 5.1 Harness (root)
-- `name`, `description`, `revision`, `author`, `units` (`in` | `mm` | `cm`; display only)
-- `settings`: `packingFactor` (default 0.70), `serviceLoopPercent` (default 0),
-  `stripAllowance` per end type, `wasteFactorWire` (default 5%), `wasteFactorSleeving` (default 5%),
-  `lengthRoundingIncrement` (default 1 mm), `sleevingDiameterMargin` (default 10%)
+### 5.1 Chicote (raiz)
 
-### 5.2 Connector
-- `label` (e.g. "ECU-A"), `partNumber`, `manufacturer`, `description`, `gender` (male/female/none),
-  `notes`
-- `pins[]` (ordered). **1 to 999 pins.**
-- Pin: `id`, `label` (**free-form string**: `1`, `A1`, `B12`, `+`, `GND`, anything),
-  `circuitText` (the text the user types: what the circuit is), `terminalPartNumber`,
-  `sealPartNumber`, `isCavityPlug` (bool, for unused cavities fitted with a plug), `notes`
+- `name`, `description`, `revision`, `author`, `units` (`in` | `mm` | `cm`; somente
+  para exibição).
+- `settings`: `packingFactor` (padrão 0,70), `serviceLoopPercent` (padrão 0),
+  `stripAllowance` por tipo de extremidade, `wasteFactorWire` (padrão 5%),
+  `wasteFactorSleeving` (padrão 5%), `lengthRoundingIncrement` (padrão 1 mm) e
+  `sleevingDiameterMargin` (padrão 10%).
 
-### 5.3 Wire (a circuit)
-- `id`, `name`/`circuitText`, `endA`, `endB`
-- Wire end: one of
+### 5.2 Conector
+
+- `label` (por exemplo, "ECU-A"), `partNumber`, `manufacturer`, `description`, `gender`
+  (macho/fêmea/nenhum) e `notes`.
+- `pins[]` (em ordem). **De 1 a 999 pinos.**
+- Pino: `id`, `label` (**texto livre**: `1`, `A1`, `B12`, `+`, `GND` etc.),
+  `circuitText` (texto digitado pelo usuário para identificar o circuito),
+  `terminalPartNumber`, `sealPartNumber`, `isCavityPlug` (booleano, para cavidade não usada
+  que recebe tampão) e `notes`.
+
+### 5.3 Fio (um circuito)
+
+- `id`, `name`/`circuitText`, `endA`, `endB`.
+- Cada extremidade do fio é uma das opções:
   - `PinRef{connectorId, pinId}`
   - `SpliceRef{spliceId}`
   - `FreeEnd{kind: flyingLead | eyelet | ringTerminal | bare, terminalPartNumber?, label?}`
-- `baseColor`, `stripeColor` (optional), `gauge` (value + system AWG|mm2), `wireTypeId`
-- `lengthOverride` (optional, manual)
-- A pin may have more than one wire (e.g. splices, shared grounds); warn, do not forbid.
+- `baseColor`, `stripeColor` (opcional), `gauge` (valor + sistema AWG|mm2) e `wireTypeId`.
+- `lengthOverride` (opcional, definido manualmente).
+- Um pino pode ter mais de um fio (por exemplo, emendas e aterramentos compartilhados); emitir
+  um aviso, sem impedir a ligação.
 
-### 5.4 Splice
-- `label`, `partNumber` (optional). A node where several wire ends meet.
+### 5.4 Emenda
 
-### 5.5 Layout graph
-- `LayoutNode`: `id`, `type` (`connector` | `branch` | `splice` | `flyingLead` | `eyelet`),
-  `refId` (connector/splice id when applicable), `position` (x, y)
-- `LayoutSegment`: `id`, `nodeA`, `nodeB`, `length` (in harness units), `label`,
-  `sleevingId` (optional), `sleevingCoverage` (full or start/end offsets - v1: full segment only)
-- Positions are for drawing only. **Lengths are entered values, not derived from drawn distance**
-  (user types the branch length; the drawing is schematic-to-scale-ish, not authoritative).
-- A wire's physical route = path in the layout graph between the layout nodes of its two ends.
-  Layouts are normally trees, so the path is unique; if a cycle exists use the shortest path and
-  allow a manual route override per wire (`routeSegmentIds[]`).
+- `label`, `partNumber` (opcional). Nó em que se encontram várias extremidades de fios.
 
-### 5.6 Extensibility (do now, implement later)
-Wires reference a `conductorKind` that is `single` in v1. Leave room for `twistedPair`,
-`shielded`, `multiConductorCable` later without a schema break (schema is versioned, see section 6).
+### 5.5 Grafo do layout
 
-### 5.7 Libraries (user-editable JSON, stored per-user and optionally embedded in the file)
-- **Wire types**: id, name (e.g. "GXL", "TXL"), per-gauge **outer diameter** table
-- **Sleeving catalog**: id, name/type (braided, split loom, heat shrink...), size label,
-  nominal inner diameter (and fully-recovered diameter for heat shrink)
-- **Connectors / terminals / seals / plugs**: housings with cavity labels and compatible
-  parts, terminal wire size and insulation ranges; autofill in the connector panel, CSV
-  import, fit warnings (built for v0.1.1, see `docs/V0.1.1_PLAN.md` step 3)
-- Seed values shipped in `resources/default-library/` are **approximate defaults and must be
-  labeled as such in the UI**; users are expected to verify against manufacturer datasheets.
-  Do not present seeded numbers as authoritative.
-- When a file is saved, embed the library entries it uses so it opens correctly on another machine.
+- `LayoutNode`: `id`, `type` (`connector` | `branch` | `splice` | `flyingLead` |
+  `eyelet`), `refId` (ID de conector/emenda, quando aplicável) e `position` (x, y).
+- `LayoutSegment`: `id`, `nodeA`, `nodeB`, `length` (na unidade do chicote), `label`,
+  `sleevingId` (opcional) e `sleevingCoverage` (cobertura total ou deslocamentos inicial/final;
+  na versão 1, somente cobertura total do segmento).
+- As posições servem apenas para o desenho. **Os comprimentos são informados pelo usuário, não
+  calculados a partir do desenho** (o usuário insere o comprimento do ramal; o desenho é apenas
+  esquemático e não representa uma escala confiável).
+- O percurso físico de um fio é o caminho no grafo do layout entre os nós das duas extremidades.
+  Normalmente, o layout é uma árvore e há um único caminho. Se houver um ciclo, usar o caminho
+  mais curto e permitir substituir manualmente o percurso por fio
+  (`routeSegmentIds[]`).
 
-## 6. File format
+### 5.6 Extensibilidade (preparar agora, implementar depois)
 
-- Extension constant lives in one place (`core/io/FileFormat.h`).
-- A `.tbh` file is a **zip container** holding JSON documents (use **miniz** via CMake
-  FetchContent, or libzip - no network at runtime, only at build time):
-  - `manifest.json` - `schemaVersion`, app version, timestamps
-  - `harness.json` - metadata + settings
-  - `connectors.json`, `wires.json`, `splices.json`
-  - `schematic.json` - positions/sizes of schematic items
-  - `layout.json` - nodes + segments
-  - `bom.json` - BOM overrides/notes (BOM itself is regenerated from the model)
-  - `library.json` - embedded library entries used by this harness
-- Requirements: human-readable, stable key order (git-diff friendly), `schemaVersion` with a
-  migration chain (`migrate_v1_to_v2`...), atomic save (write temp file, then rename), tolerate and
-  preserve unknown keys where reasonable.
-- Document the format in `docs/file-format.md` and keep it current.
+Na versão 1, os fios usam `conductorKind` com o valor `single`. Deixar o modelo preparado para
+`twistedPair`, `shielded` e `multiConductorCable` sem alterar o esquema de forma incompatível
+(consulte a seção 6, que descreve o versionamento do esquema).
 
-## 7. Feature specs
+### 5.7 Bibliotecas (JSON editável pelo usuário, armazenado por usuário e opcionalmente incorporado ao arquivo)
 
-### 7.1 Schematic editor
-- **Connector box**
-  - Starts with **1 pin row**. A header control: `[ - ]  N  [ + ]` (negative button left, count in
-    the middle, positive button right). Count is also directly editable by typing. Range **1-999**.
-  - Each row: pin label (editable, free text) + circuit text box (editable).
-  - Adding pins appends rows with auto-incremented labels where the previous label ends in a
-    number (`A8` -> `A9`), otherwise blank. A **"Pin label pattern..."** dialog fills labels in bulk
-    (e.g. `A1-A8, B1-B8, C1-C12`; also plain ranges `1-120`, and reverse/skip options).
-  - Removing pins that have wires attached must **confirm** and list the affected wires.
-  - Connector-level fields: label, part number, manufacturer, gender, notes.
-  - **Performance:** connectors with hundreds of pins must stay smooth. Do not create a heavy
-    child graphics item per pin. Draw rows in the connector item's `paint()`, only for visible rows,
-    keep a model-driven row geometry, add collapse/expand and a scroll or fixed-height mode for
-    very large connectors, and use cached rendering where it helps. Target: 999-pin connector
-    pans/zooms at interactive rates on mid-range hardware.
-- **Wires**
-  - Draw by dragging from a pin to another pin, a splice, or empty space (creates a flying lead).
-  - Render wires as routed lines (orthogonal or smooth - pick one and keep it consistent) between
-    pin anchors. Anchors move with rows when connectors are collapsed/scrolled.
-  - **Color:** palette of standard wire color names plus custom hex. **Stripe color** is optional
-    and independently adjustable. Render stripes visibly (base-color pen with a dashed stripe-color
-    overlay pen) so striped wires are recognizable at normal zoom.
-  - **Gauge:** AWG and mm2 supported; per-wire, with bulk edit for multi-selection.
-  - Wire properties panel: name/circuit text, color, stripe, gauge, wire type, end types,
-    terminals, computed length (read-only, with override field).
-- **Selecting a wire** in the schematic shows its calculated length (from the layout) in the
-  properties panel and status bar.
-- Pan/zoom, grid snap, align/distribute, copy/paste, multi-select, delete, rename, search/filter by
-  circuit text or pin label.
+- **Tipos de fio:** ID, nome (por exemplo, "GXL", "TXL") e tabela de **diâmetro externo** por
+  bitola.
+- **Catálogo de revestimentos:** ID, nome/tipo (trançado, conduíte corrugado aberto, tubo
+  termoencolhível etc.), identificação de tamanho e diâmetro interno nominal (e diâmetro após
+  recuperação total para tubo termoencolhível).
+- **Conectores / terminais / vedações / tampões:** carcaças, identificações de cavidade e peças
+  compatíveis, faixa de bitola aceita pelo terminal e faixa do diâmetro externo da isolação;
+  preenchimento automático no painel do conector, importação CSV e avisos de encaixe (feitos na
+  v0.1.1, consulte a etapa 3 de `docs/V0.1.1_PLAN.md`).
+- Valores iniciais em `resources/default-library/` são **aproximados e devem ser identificados
+  como tais na interface**; espera-se que o usuário os confira nas folhas de dados do fabricante.
+  Não apresentar os valores iniciais como definitivos.
+- Ao salvar um arquivo, incorporar as entradas da biblioteca que ele usa para que seja aberto
+  corretamente em outro computador.
 
-### 7.2 Layout editor
-- Place **connectors, branch points, splices, flying-lead ends, eyelets/ring terminals** as nodes.
-  Connect nodes with segments; each segment has an editable **length**.
-- Layout editor shows which wires pass through a segment, and the count.
-- Each wire's end-to-end path through the layout is resolved automatically from the schematic
-  endpoints. Unrouted wires (an endpoint with no layout node, or no path) are flagged clearly in a
-  "Problems" panel with click-to-select.
-- **Highlight mode:** clicking a connector (or a wire/pin/segment) highlights everything related
-  and dims everything else, in both the layout and schematic views. Toggle highlight/dim, and
-  clear with Esc or clicking empty space. The related set is computed in `tbh_core`.
-- **Bundle diameter** is shown per segment (see 8.2) and can be displayed as a label on the
-  segment.
-- Sleeving assignment per segment, with the recommendation from 8.3 offered but never forced.
+## 6. Formato do arquivo
+
+- A constante da extensão fica em um único local: `core/io/FileFormat.h`.
+- Um arquivo `.tbh` é um **contêiner ZIP** com documentos JSON (usar **miniz** via CMake
+  FetchContent ou libzip; sem rede em tempo de execução, apenas durante a compilação):
+  - `manifest.json` — `schemaVersion`, versão do aplicativo e datas.
+  - `harness.json` — metadados e configurações.
+  - `connectors.json`, `wires.json`, `splices.json`.
+  - `schematic.json` — posições/dimensões dos itens do esquema.
+  - `layout.json` — nós e segmentos.
+  - `bom.json` — substituições/anotações da BOM (a BOM é gerada novamente a partir do modelo).
+  - `library.json` — entradas incorporadas da biblioteca usadas pelo chicote.
+- Requisitos: formato legível por pessoas, ordem estável das chaves (facilita a comparação com
+  git diff), `schemaVersion` com cadeia de migrações (`migrate_v1_to_v2` etc.), salvamento
+  atômico (gravar em arquivo temporário e renomear), tolerância e preservação de chaves
+  desconhecidas quando razoável.
+- Documentar o formato em `docs/file-format.md` e mantê-lo atualizado.
+
+## 7. Especificações de recursos
+
+### 7.1 Editor de esquema
+
+- **Caixa do conector**
+  - Inicia com **uma linha de pino**. No cabeçalho, controle `[ - ]  N  [ + ]` (botão de
+    diminuir à esquerda, quantidade no meio, botão de aumentar à direita). Também é possível
+    editar a quantidade digitando. Faixa: **1 a 999**.
+  - Cada linha: rótulo do pino (editável, texto livre) e campo de texto do circuito (editável).
+  - Ao adicionar pinos, acrescentar linhas com rótulos incrementados automaticamente quando o
+    rótulo anterior terminar em número (`A8` -> `A9`); caso contrário, deixar em branco. Uma
+    janela **"Padrão de rótulos de pinos..."** preenche vários rótulos (por exemplo,
+    `A1-A8, B1-B8, C1-C12`; também intervalos simples como `1-120` e opções de inversão/salto).
+  - Para remover pinos com fios ligados, pedir **confirmação** e listar os fios afetados.
+  - Campos do conector: rótulo, código de peça, fabricante, gênero e observações.
+  - **Desempenho:** conectores com centenas de pinos devem continuar fluídos. Não criar um item
+    gráfico filho pesado para cada pino. Desenhar as linhas em `paint()` do item do conector,
+    apenas quando visíveis; manter a geometria das linhas orientada pelo modelo; oferecer
+    recolher/expandir e rolagem ou altura fixa para conectores muito grandes; usar renderização em
+    cache quando ajudar. Meta: o esquema de um conector de 999 pinos deve permitir deslocamento e
+    zoom interativos em hardware intermediário.
+- **Fios**
+  - Desenhar arrastando de um pino até outro pino, uma emenda ou uma área vazia (cria uma
+    extremidade de fio livre, como um rabicho).
+  - Exibir os fios como linhas roteadas (ortogonais ou suaves; escolher um estilo e mantê-lo
+    consistente) entre os pontos de conexão dos pinos. Esses pontos acompanham as linhas quando
+    os conectores são recolhidos ou rolados.
+  - **Cor:** paleta de nomes de cores padronizados para fios e opção de cor hexadecimal
+    personalizada. **Listra** é opcional e ajustável separadamente. Exibir a listra com clareza
+    (traço da cor-base com sobreposição tracejada da cor da listra) para que os fios listrados
+    sejam identificados em zoom normal.
+  - **Bitola:** aceitar AWG e mm2, individualmente por fio, com edição em lote para seleção
+    múltipla.
+  - Painel de propriedades do fio: nome/descrição do circuito, cor, listra, bitola, tipo de fio,
+    tipo de extremidade, terminais, comprimento calculado (somente leitura, com campo de
+    substituição manual).
+- **Selecionar um fio** no esquema mostra o comprimento calculado (a partir do layout) no painel
+  de propriedades e na barra de status.
+- Deslocamento/zoom, ajuste à grade, alinhamento/distribuição, copiar/colar, seleção múltipla,
+  excluir, renomear e busca/filtro pelo texto do circuito ou rótulo do pino.
+
+### 7.2 Editor de layout
+
+- Posicionar **conectores, pontos de derivação, emendas, extremidades de rabicho, terminais olhal
+  e terminais de anel** como nós. Conectar nós com segmentos; cada segmento tem um
+  **comprimento** editável.
+- O editor de layout mostra quais fios passam por cada segmento e a quantidade.
+- O percurso de ponta a ponta de cada fio no layout é determinado automaticamente a partir das
+  extremidades no esquema. Fios sem percurso (uma extremidade sem nó no layout ou sem caminho
+  entre os nós) são destacados no painel **Problemas**, onde um clique os seleciona.
+- **Modo de destaque:** ao clicar em um conector (ou fio/pino/segmento), destacar tudo o que
+  estiver relacionado e esmaecer o restante, tanto no layout como no esquema. Ativar/desativar o
+  destaque e o esmaecimento; limpar com Esc ou clicando em uma área vazia. O conjunto relacionado
+  é calculado em `tbh_core`.
+- Exibir o **diâmetro do feixe** em cada segmento (ver seção 8.2), com a opção de mostrá-lo como
+  etiqueta no segmento.
+- Definir o revestimento de cada segmento. Oferecer a recomendação da seção 8.3, sem aplicá-la
+  automaticamente.
 
 ### 7.3 BOM
-- Generated live from the model; shown in a table view with tabs or sections:
-  - **Wire:** grouped by color + stripe + gauge + wire type; total length with waste factor;
-    count of cut pieces; optional **cut list** (one row per wire: name, ends, color/gauge, length)
-  - **Sleeving:** grouped by size/type, total length with waste factor
-  - **Connectors:** part number, description, quantity
-  - **Terminals / seals / cavity plugs / splices:** part numbers and quantities, derived from pin and
-    wire-end data
-  - Items lacking a part number are listed as "(no part number)" and flagged.
-- Export **CSV** in v1 (one file per section, or a combined file). A printable PDF build package
-  follows in M7.
-- BOM-only manual extras (e.g. tape, zip ties) can be added as free rows and are saved in `bom.json`.
 
-## 8. Calculations (all live in `tbh_core/calc`, fully unit-tested)
+- Gerada em tempo real a partir do modelo; exibida em uma tabela com abas ou seções:
+  - **Fios:** agrupados por cor + listra + bitola + tipo de fio; comprimento total com fator de
+    perda; quantidade de peças a cortar; **lista de corte** opcional (uma linha por fio: nome,
+    extremidades, cor/bitola e comprimento).
+  - **Revestimentos:** agrupados por tamanho/tipo, com comprimento total e fator de perda.
+  - **Conectores:** código de peça, descrição e quantidade.
+  - **Terminais / vedações / tampões de cavidade / emendas:** códigos de peça e quantidades,
+    calculados a partir dos dados de pinos e extremidades dos fios.
+  - Itens sem código de peça aparecem como "(sem código de peça)" e são sinalizados.
+- Na versão 1, exportar para **CSV** (um arquivo por seção ou um arquivo combinado). Um pacote de
+  montagem imprimível em PDF será incluído no marco M7.
+- É possível adicionar à BOM linhas livres extras que não fazem parte do modelo (por exemplo,
+  fita de tecido e abraçadeiras plásticas); elas são salvas em `bom.json`.
 
-### 8.1 Wire length
+## 8. Cálculos (em `tbh_core/calc`, todos cobertos por testes unitários)
+
+### 8.1 Comprimento do fio
+
 ```
 route   = path of layout segments between the wire's two end nodes
 base    = sum(segment.length over route)
@@ -231,156 +278,200 @@ ends    = endAllowance(endA) + endAllowance(endB)          # strip/terminal/slac
 length  = (base + ends) * (1 + serviceLoopPercent/100)
 cut     = roundUp(length, lengthRoundingIncrement)
 ```
-`lengthOverride` wins if set. Show the breakdown (base, allowances, loop, rounding) in the UI so the
-number is trustworthy at the bench. Flying leads add their own lead length (the lead segment).
 
-### 8.2 Bundle diameter (per layout segment)
+`lengthOverride` tem prioridade quando definido. Exibir a composição do cálculo (trecho-base,
+adicionais das extremidades, folga de serviço e arredondamento) na interface para que o valor seja
+conferido na bancada. Rabichos acrescentam seu próprio comprimento (o segmento do rabicho).
+
+### 8.2 Diâmetro do feixe (por segmento do layout)
+
 ```
 D = sqrt( sum(d_i^2) / k )
 ```
-where `d_i` is each passing wire's insulated outer diameter (from the wire type + gauge table) and
-`k` is the packing factor (default 0.70, user-adjustable, per harness). If a wire's OD is unknown,
-use a clearly labeled fallback and flag it. Round for display; keep full precision internally.
 
-### 8.3 Sleeving recommendation
-Smallest sleeving catalog entry (of the selected type) whose usable inner diameter is
-`>= D * (1 + sleevingDiameterMargin)`. For heat shrink use the as-supplied inner diameter for
-fit-over and warn if the recovered diameter would be larger than D. Present as a recommendation.
+Em que `d_i` é o diâmetro externo da isolação de cada fio que passa pelo segmento (da tabela de
+tipo de fio + bitola) e `k` é o fator de ocupação (padrão 0,70, ajustável pelo usuário para cada
+chicote). Se o diâmetro externo de um fio for desconhecido, usar um valor alternativo claramente
+identificado e emitir um aviso. Arredondar para exibição, mantendo a precisão total internamente.
 
-### 8.4 Highlight set
-Given a selected connector: all wires with an end on it, the other connectors/splices/free ends
-those wires reach, and the layout nodes/segments those wires traverse. Same idea for a selected
-wire, pin, or segment.
+### 8.3 Recomendação de revestimento
 
-## 9. UI / UX
+Selecionar o menor item do catálogo do tipo escolhido cujo diâmetro interno útil seja
+`>= D * (1 + sleevingDiameterMargin)`. Para tubo termoencolhível, usar o diâmetro interno antes
+da contração para verificar o encaixe e avisar se o diâmetro após a recuperação ficar maior que
+`D`. Apresentar a seleção como recomendação.
 
-- Main window: central tabbed or split editors (Schematic | Layout | BOM), left project/parts
-  dock, right properties dock, bottom Problems dock, status bar with live info.
-- **Modern look:** custom dark and light themes (system-follow option), consistent spacing,
-  vector icons (SVG), high-DPI correct, smooth zoom. Theme code isolated in `app/ui/theme`.
-- Keyboard-first where possible: shortcuts for tools, delete, duplicate, undo/redo, zoom to fit,
-  find. All shortcuts listed in a help dialog.
-- Autosave-to-recovery-file plus a "recover unsaved work" prompt on crash.
-- Units (in/mm/cm) are set per harness; store internally in millimeters. New harnesses take the
-  default units from **user preferences** (Edit > Preferences, persisted per user; default
-  inches), so users do not have to set them every time.
-- Everything user-visible goes through `tr()` so translation can come later.
+### 8.4 Conjunto destacado
 
-## 10. Testing
+Para um conector selecionado: todos os fios ligados a ele, os outros conectores/emendas/
+extremidades livres que esses fios alcançam e os nós/segmentos do layout percorridos por eles.
+Aplicar o mesmo conceito a um fio, pino ou segmento selecionado.
 
-- `tbh_core`: Qt Test via CTest. Required coverage: length math (including allowances, loop,
-  rounding, overrides), bundle diameter and sleeving selection, highlight set computation, BOM
-  grouping/totals, file round-trip, schema migration, pin label pattern parser (`A1-A8, B1-B8`).
-- Model/command tests: undo/redo round-trips for every command.
-- Performance sanity test: build a 999-pin connector with hundreds of wires and assert scene
-  construction time stays under a documented budget. Budget (debug build, 999-pin connector,
-  500 striped wires): scene construction < 1500 ms, one full-view render < 1000 ms
-  (`tests/app/tst_schematic.cpp`, `largeConnectorPerformance`).
-- From M6: CI runs build + tests on Ubuntu, Windows and macOS on pull requests and on demand
-  (not on every push).
+## 9. Interface e experiência de uso
 
-## 11. Build, packaging, release
+- Janela principal: editores em abas ou divididos no centro (Esquema | Layout | BOM), painel
+  encaixável de projeto/peças à esquerda, painel de propriedades à direita, painel Problemas na
+  parte inferior e barra de status com informações em tempo real.
+- **Aparência moderna:** temas escuro e claro personalizados (com opção de acompanhar o sistema),
+  espaçamento consistente, ícones vetoriais (SVG), suporte correto a telas de alta resolução e
+  zoom fluido. Código do tema isolado em `app/ui/theme`.
+- Priorizar o teclado sempre que possível: atalhos para ferramentas, excluir, duplicar, desfazer/
+  refazer, ajustar zoom à janela e localizar. Listar todos os atalhos em uma janela de ajuda.
+- Salvamento automático em arquivo de recuperação e pergunta para recuperar o trabalho não salvo
+  após uma falha.
+- Unidades (`in`/`mm`/`cm`) definidas por chicote e armazenadas internamente em milímetros.
+  Novos chicotes usam a unidade padrão das **preferências do usuário** (Editar > Preferências,
+  salvas por usuário; padrão: polegadas), para que não seja necessário defini-la sempre.
+- Todo texto visível ao usuário passa por `tr()` para permitir traduções.
 
-- CMake presets for debug/release on each OS.
-- GitHub Actions: build + `ctest` on all three OSes. Install Qt in CI with a maintained action
-  (e.g. aqtinstall-based) pinned to the project's Qt version.
-- Release workflow (on tag): 
-  - Linux: AppImage (linuxdeploy + Qt plugin)
-  - Windows: `windeployqt` -> installer (Inno Setup or NSIS) plus a portable zip
-  - macOS: `macdeployqt` -> `.dmg` (note code-signing/notarization status honestly in README)
-- Register the `.tbh` file association in the installers where practical.
-- README: screenshots, build-from-source steps per OS, the privacy statement ("this app makes no
-  network connections"), and contribution guide. CONTRIBUTING.md and issue templates.
+## 10. Testes
 
-## 12. Milestones (build in this order)
+- `tbh_core`: Qt Test via CTest. Cobertura obrigatória: cálculos de comprimento (incluindo
+  adicionais, folga, arredondamento e substituições), diâmetro do feixe e seleção de
+  revestimento, cálculo do conjunto destacado, agrupamento/totais da BOM, leitura e gravação de
+  arquivo, migração do esquema e interpretador de padrões de rótulos de pinos
+  (`A1-A8, B1-B8`).
+- Testes do modelo/comandos: ida e volta de desfazer/refazer para cada comando.
+- Teste básico de desempenho: criar um conector de 999 pinos com centenas de fios e garantir que
+  a montagem da cena permaneça dentro do tempo documentado. Limites (compilação de depuração,
+  conector com 999 pinos, 500 fios listrados): montagem da cena < 1500 ms; renderização de toda a
+  área < 1000 ms (`tests/app/tst_schematic.cpp`, `largeConnectorPerformance`).
+- A partir de M6: CI compila e testa no Ubuntu, Windows e macOS em pull requests e sob demanda
+  (não em cada push).
 
-Each milestone ends with: tests passing (locally until CI exists in M6), docs updated, a short
-demo description.
+## 11. Compilação, empacotamento e publicação
 
-**M1 - Skeleton, model, file I/O**
-- CMake project, `tbh_core` + `app` split, GPLv3 files, Qt Test wired into CTest, themes stub.
-- Core model (sections 5.1-5.5), JSON (de)serialization, `.tbh` zip save/load with schema version.
-- Main window shell with docks, New/Open/Save/Save As, undo stack plumbing, recent files.
-- *Done when:* a model built in code round-trips through a saved `.tbh` file, opens in the app, and
-  tests pass locally.
+- Presets CMake para compilações de depuração e versão final em cada sistema operacional.
+- GitHub Actions: compilar e executar `ctest` nos três sistemas. Instalar o Qt na integração
+  contínua com uma ação mantida (por exemplo, baseada em aqtinstall) fixada à versão de Qt do
+  projeto.
+- Fluxo de publicação (ao receber uma tag):
+  - Linux: AppImage (linuxdeploy + plug-in do Qt).
+  - Windows: `windeployqt` -> instalador (Inno Setup ou NSIS) e ZIP portátil.
+  - macOS: `macdeployqt` -> `.dmg` (informar com clareza no README o estado de assinatura e
+    notarização).
+- Registrar, quando viável, a associação de arquivos `.tbh` nos instaladores.
+- README: capturas de tela, instruções para compilar o código-fonte em cada sistema, declaração
+  de privacidade ("este aplicativo não faz conexões de rede") e guia de contribuição.
+  Criar `CONTRIBUTING.md` e modelos de issues.
 
-**M2 - Connector and schematic editor**
-- Connector box with `[-] N [+]` control (1-999), pin labels, circuit text, pin pattern dialog.
-- Wires between pins/splices/free ends, color + stripe + gauge, properties panel, undo/redo for all.
-- Large-connector performance work (section 7.1).
-- *Done when:* a 300-pin ECU connector wired to several smaller connectors with striped wires can be
-  built, saved, reopened, and edited smoothly.
+## 12. Marcos (implementar nesta ordem)
 
-**M3 - Layout editor and wire length**
-- Layout nodes/segments with editable lengths; flying leads, eyelets, branch points.
-- Harness settings editor: end/strip allowance per end type (default 0), service loop, rounding
-  increment, waste factors. Undoable, saved in the file.
-- Schematic wire re-attach: drag a selected wire's end onto another pin or splice to move it,
-  or onto empty space to make it a flying lead; drop a free end on a pin/splice to attach it.
-- Route resolution, length calculation (8.1), length shown on wire selection in the schematic,
-  Problems panel for unrouted wires.
-- *Done when:* clicking a wire in the schematic shows a correct, explained length for a test harness
-  verified by hand-calculated unit tests.
+Cada marco termina com: testes aprovados (localmente até existir CI em M6), documentação
+atualizada e uma breve descrição de demonstração.
 
-**M4 - Highlighting and bundle diameter**
-- Shared selection model, highlight/dim in both views (8.4).
-- Per-segment bundle diameter (8.2), wire-type OD library editor, sleeving catalog and
-  recommendation (8.3), sleeving assignment per segment.
-- *Done when:* diameters match hand calculations in tests and sleeving recommendations update live
-  when wires or gauges change.
+**M1 — Estrutura básica, modelo e entrada/saída de arquivos**
 
-**M5 - BOM and exports**
-- BOM generation (section 7.3), table UI, CSV export, cut list, manual BOM rows.
-- *Done when:* a complete harness exports a BOM whose wire/sleeving totals match unit-test fixtures.
+- Projeto CMake, separação `tbh_core` + `app`, arquivos GPLv3, Qt Test integrado ao CTest e
+  estrutura inicial de temas.
+- Modelo central (seções 5.1–5.5), serialização/desserialização JSON e salvamento/carregamento de
+  arquivos ZIP `.tbh` com versão do esquema.
+- Estrutura da janela principal com painéis, Novo/Abrir/Salvar/Salvar como, infraestrutura de
+  desfazer e lista de arquivos recentes.
+- *Concluído quando:* um modelo criado no código é salvo e reaberto sem alterações, abre no
+  aplicativo e passa nos testes locais.
 
-**M7 - Printable build package (PDF)** (built before M6 packaging so it ships in v0.1.0)
-- File > Export Build Package (PDF): one landscape PDF (Letter, Tabloid, A4 or A3) with
-  layout, schematic, wire cut list and connector pinout sheets. Black on white whatever the
-  app theme; every sheet framed with a title block (harness name, part number, revision,
-  drawn by = author, date, units, sheet N of M).
-- Cut list sorted for cutting (gauge thickest first, then color, then wire name in natural
-  order) with a checkbox column. Pinouts: every connector pin in order, splices with wires.
-  Rows come from `tbh_core/bom/BuildSheets`, with hand-checked tests.
-- Harness part number (`harness.json` `partNumber`), editable in the Harness properties.
-- *Done when:* the PDF opens with the expected sheet count for test fixtures, long tables
-  continue on further sheets, and the user has checked a printed copy.
+**M2 — Conectores e editor de esquema**
 
-**M6 - Polish and packaging**
-- Themes finalized, shortcuts, autosave/recovery, help, accessibility pass, translations scaffolding.
-  (Done before packaging: autosave/recovery with per-session lock files, Help dialog with a
-  generated shortcut list, accessible names checked by tests, ] / [ and arrow-key keyboard
-  editing, Qt translation pipeline with English plural forms.)
-- GitHub Actions CI (build + tests on Ubuntu, Windows, macOS; PRs and manual runs only).
-- Release workflow producing AppImage, Windows installer + zip, macOS dmg. v0.1.0 tag.
+- Caixa de conector com controle `[-] N [+]` (1–999), rótulos de pinos, texto do circuito e
+  diálogo de padrão de rótulos.
+- Fios entre pinos/emendas/extremidades livres, cor + listra + bitola, painel de propriedades e
+  desfazer/refazer em todas as ações.
+- Otimização de desempenho para conectores grandes (seção 7.1).
+- *Concluído quando:* um conector de ECU com 300 pinos, ligado a vários conectores menores por
+  fios listrados, puder ser criado, salvo, reaberto e editado sem lentidão.
 
-**Backlog (v2 ideas, not in scope now):** 1:1 scale formboard PDF/SVG export, PDF BOM, connector
-face-view drawings, twisted pair / shielded / multi-conductor cables, parts-library import from CSV,
-multiple harness variants/options in one file, KiCad netlist import for connector pinouts.
+**M3 — Editor de layout e comprimento dos fios**
 
-## 13. CLAUDE.md rules (copy to repo root as `CLAUDE.md`)
+- Nós/segmentos do layout com comprimentos editáveis; rabichos, terminais olhal e pontos de
+  derivação.
+- Editor de configurações do chicote: adicional de extremidade/decapagem por tipo (padrão 0),
+  folga de serviço, incremento de arredondamento e fatores de perda. Ações reversíveis por
+  desfazer e dados salvos no arquivo.
+- Permitir reconectar um fio no esquema: arrastar a extremidade de um fio selecionado até outro
+  pino ou emenda para movê-la, ou até uma área vazia para transformá-la em rabicho; arrastar uma
+  extremidade livre até um pino/emenda para conectá-la.
+- Resolver percursos e calcular comprimentos (8.1); mostrar o comprimento ao selecionar um fio
+  no esquema e listar fios sem percurso no painel Problemas.
+- *Concluído quando:* selecionar um fio no esquema mostrar seu comprimento correto e explicado em
+  um chicote de teste, verificado por testes unitários com cálculos manuais.
 
-- Read `docs/PROJECT_PLAN.md` first. Do not expand scope beyond the current milestone.
-- Plan before coding on each milestone: list the files you will add/change and ask if anything
-  is ambiguous. Prefer small, reviewable PRs.
-- C++20, Qt 6, CMake. Follow Qt naming conventions. No raw `new`/`delete` outside Qt's parent-child
-  ownership; prefer value types and smart pointers in `tbh_core`.
-- `tbh_core` may link `Qt6::Core` only. Never include Widgets/Gui headers there.
-- No network code, no telemetry, no analytics, no auto-update checks - ever. Build-time downloads
-  (CMake FetchContent) are fine; runtime network access is not.
-- Every user-visible edit is a `QUndoCommand`. Every calculation has unit tests with
-  hand-computed expected values written in comments.
-- Never present seeded library data (wire ODs, sleeving sizes) as authoritative.
-- Every source file carries `// SPDX-License-Identifier: GPL-3.0-or-later`.
-- All user-visible strings use `tr()`.
-- Keep `docs/file-format.md` updated whenever the schema changes, and bump `schemaVersion` with a
-  migration whenever a change is not backward compatible.
-- Run the full test suite before declaring a milestone done. Report what was and was not verified.
+**M4 — Destaque e diâmetro do feixe**
 
-## 14. Open questions (resolve during M1-M2, do not block on them)
+- Modelo de seleção compartilhado; destaque/esmaecimento nas duas visualizações (8.4).
+- Diâmetro do feixe por segmento (8.2), editor da biblioteca de diâmetros externos por tipo de
+  fio, catálogo de revestimentos e recomendação (8.3), seleção de revestimento por segmento.
+- *Concluído quando:* os diâmetros corresponderem aos cálculos manuais nos testes, e as
+  recomendações de revestimento forem atualizadas quando fios ou bitolas mudarem.
 
-- ~~Wire routing style on the schematic~~ - resolved in M2: **orthogonal** (horizontal stubs
-  out of the pin row, one vertical run).
-- ~~Default end allowances per end type~~ - resolved in M3: 0 for every end type, editable per
-  harness in the harness properties (nothing selected).
-- Sleeving coverage across multiple segments / partial segments (v1: full segment only).
-- Final file extension (`.tbh` is the default).
+**M5 — BOM e exportações**
+
+- Geração da BOM (seção 7.3), interface em tabela, exportação CSV, lista de corte e linhas
+  manuais na BOM.
+- *Concluído quando:* um chicote completo exportar uma BOM com totais de fios/revestimentos iguais
+  aos dados de referência dos testes unitários.
+
+**M7 — Pacote de montagem imprimível (PDF)** (implementado antes do empacotamento M6 para ser incluído na v0.1.0)
+
+- **Arquivo > Exportar pacote de montagem (PDF):** um PDF em paisagem (Letter, Tabloid, A4 ou A3)
+  com layout, esquema, lista de corte dos fios e folhas de pinagem dos conectores. Preto no branco,
+  independentemente do tema do aplicativo; cada folha delimitada por um quadro de identificação
+  (nome e código do chicote, revisão, desenhado por = autor, data, unidades e folha N de M).
+- Lista de corte ordenada para execução (bitola, da mais grossa para a mais fina; depois cor; por
+  fim, nome do fio em ordem natural), com coluna de seleção. Pinagens: todos os pinos de cada
+  conector, em ordem, e emendas com seus fios. Linhas geradas por `tbh_core/bom/BuildSheets`,
+  com testes conferidos manualmente.
+- Código de peça do chicote (`harness.json` `partNumber`), editável nas propriedades do
+  chicote.
+- *Concluído quando:* o PDF abrir com a quantidade de folhas esperada para os arquivos de teste,
+  tabelas longas continuarem nas folhas seguintes e uma cópia impressa tiver sido conferida pelo
+  usuário.
+
+**M6 — Acabamento e empacotamento**
+
+- Finalizar temas, atalhos, salvamento automático/recuperação, ajuda, acessibilidade e estrutura
+  das traduções. (Concluído antes do empacotamento: recuperação com arquivos de bloqueio por
+  sessão; diálogo de ajuda com lista de atalhos gerada automaticamente; nomes acessíveis
+  verificados por testes; edição pelo teclado com ] / [ e setas; fluxo de tradução do Qt com
+  formas plurais em inglês.)
+- Integração contínua do GitHub Actions (compilação + testes no Ubuntu, Windows e macOS; apenas
+  pull requests e execuções manuais).
+- Fluxo de publicação para gerar AppImage, instalador + ZIP do Windows e DMG do macOS. Tag v0.1.0.
+
+**Fila de ideias (versão 2, fora do escopo atual):** exportar gabarito em escala 1:1 para PDF/SVG,
+BOM em PDF, desenhos das faces dos conectores, cabos de par trançado/blindados/multicondutores,
+importar lista de pinos do netlist do KiCad e manter variantes/opções de chicote em um único
+arquivo.
+
+## 13. Regras de CLAUDE.md (copiar para a raiz do repositório como `CLAUDE.md`)
+
+- Leia `docs/PROJECT_PLAN.md` primeiro. Não amplie o escopo além do marco atual.
+- Antes de programar em cada marco, planeje: liste os arquivos que serão adicionados/alterados e
+  pergunte se houver algo ambíguo. Prefira pull requests pequenos e fáceis de revisar.
+- C++20, Qt 6 e CMake. Siga as convenções de nomenclatura do Qt. Não use `new`/`delete` fora
+  da propriedade pai-filho do Qt; prefira tipos por valor e ponteiros inteligentes em `tbh_core`.
+- `tbh_core` pode vincular somente a `Qt6::Core`. Nunca inclua cabeçalhos de Widgets/Gui nessa
+  camada.
+- Nunca adicionar código de rede, telemetria, análise de uso ou verificação automática de
+  atualização. Downloads durante a compilação (CMake FetchContent) são permitidos; acesso à rede
+  durante a execução não é.
+- Toda edição visível ao usuário é um `QUndoCommand`. Todo cálculo tem testes unitários com
+  resultados esperados calculados à mão e registrados em comentários.
+- Nunca apresentar dados iniciais da biblioteca (diâmetros externos de fios, tamanhos de
+  revestimento) como definitivos.
+- Cada arquivo de código-fonte contém `// SPDX-License-Identifier: GPL-3.0-or-later`.
+- Todo texto visível ao usuário usa `tr()`.
+- Atualize `docs/file-format.md` sempre que o esquema mudar; se a alteração não for compatível
+  com versões anteriores, incremente `schemaVersion` e inclua uma migração.
+- Execute toda a suíte de testes antes de declarar um marco concluído. Informe o que foi e o que
+  não foi verificado.
+
+## 14. Questões em aberto (resolver durante M1–M2, sem bloquear o trabalho)
+
+- ~~Estilo de roteamento dos fios no esquema~~ — decidido em M2: **ortogonal** (trechos horizontais
+  saem das linhas dos pinos e se conectam a um percurso vertical).
+- ~~Adicionais padrão por tipo de extremidade~~ — decidido em M3: 0 para todos os tipos,
+  editável por chicote nas propriedades (sem seleção).
+- Cobertura de revestimento em vários segmentos/segmentos parciais (na versão 1, somente o
+  segmento inteiro).
+- Extensão definitiva do arquivo (`.tbh` é o padrão).
