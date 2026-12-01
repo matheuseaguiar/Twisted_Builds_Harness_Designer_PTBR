@@ -1,160 +1,114 @@
 # Twisted Builds Harness Designer
 
-<img width="2559" height="1397" alt="Schematic" src="https://github.com/user-attachments/assets/f354d544-e4c4-4515-aaaf-3e0b3e7c9ec8" />
+<img width="2559" height="1397" alt="Esquema" src="https://github.com/user-attachments/assets/f354d544-e4c4-4515-aaaf-3e0b3e7c9ec8" />
 
 <img width="2560" height="1397" alt="Layout" src="https://github.com/user-attachments/assets/648d03e0-40a8-490d-9cf6-9f4af6faed8a" />
 
-Free, open-source (GPLv3-or-later) wiring harness design software for Linux, Windows and macOS.
-Design connectors and circuits in a schematic, route them in a physical layout, and get wire
-lengths, bundle diameters and a bill of materials.
+Software livre e de código aberto (GPLv3 ou posterior) para projeto de chicotes elétricos, disponível para Linux, Windows e macOS. Desenhe conectores e circuitos em um esquema, roteie-os no layout físico e obtenha comprimentos dos fios, diâmetros dos feixes e uma lista de materiais.
 
-**Privacy:** this application makes no network connections. No cloud, no accounts, no telemetry,
-no update checks. Your designs never leave your computer.
+**Privacidade:** o aplicativo não faz conexões de rede. Não usa nuvem, contas, telemetria nem verifica atualizações. Seus projetos nunca saem do seu computador.
 
-Status: v0.1.1 released. See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for
-scope and roadmap.
+Status: versão v0.1.1 publicada. Consulte [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) para conhecer o escopo e o roteiro do projeto.
 
-## What's new in 0.1.1
+## Novidades da versão 0.1.1
 
-- **Twisted and shielded cables:** group wires into a twisted pair (or any number of
-  conductors), add a shield wire, and mark the cable as built or bought. The schematic draws
-  the conductors twisting around each other; cut lengths include twist take-up, and bought
-  cables get their own BOM line.
-- **Connector, terminal, seal and plug library** with seed parts (Deutsch DT/DTM/DTP,
-  TE AMPSEAL, Molex CMC), CSV import, part pickers in the connector panel and fit warnings.
-- **Add-on harnesses:** mark factory wires and connectors (left out of the BOM), cut a
-  factory wire where you splice in, and see the factory harness faded in the layout.
-- **Layout labels, zip ties, strain relief and backshells**, counted in the BOM.
-- **Circuit IDs**, wiring a pin by typing where it goes, pin table bulk edit and a
-  cavity plug column.
-- **Schematic outlines** around assemblies, **ground / chassis / power symbols**, easier
-  wire end grabbing.
-- **Pan and touch options:** right drag or Space + drag to pan, wheel panning, pinch zoom,
-  touchscreens.
+- **Cabos torcidos e blindados:** agrupe fios em um par torcido (ou com qualquer quantidade de condutores), adicione um fio de blindagem e indique se o cabo será montado ou comprado. O esquema mostra os condutores trançados entre si; os comprimentos de corte incluem o acréscimo pela torção, e os cabos comprados têm uma linha própria na lista de materiais.
+- **Biblioteca de conectores, terminais, vedações e tampões**, com peças iniciais (Deutsch DT/DTM/DTP, TE AMPSEAL e Molex CMC), importação CSV, seleção de peças no painel do conector e avisos de compatibilidade.
+- **Chicotes acessórios:** marque fios e conectores originais (que ficam fora da lista de materiais), corte um fio original no ponto da derivação e visualize o chicote original esmaecido no layout.
+- **Etiquetas de layout, abraçadeiras, alívio de tensão e capas traseiras**, contabilizados na lista de materiais.
+- **IDs de circuito**, conexão de pinos digitando o destino, edição em lote da tabela de pinos e coluna para tampões de cavidade.
+- **Contornos no esquema** para conjuntos, **símbolos de terra, terra de chassi e alimentação** e seleção mais fácil das extremidades dos fios.
+- **Opções de deslocamento e toque:** arrasto com botão direito ou Espaço + arrasto para deslocar, deslocamento com a roda, zoom com pinça e suporte a telas sensíveis ao toque.
 
-Full list and bug fixes: [v0.1.1 release notes](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases/tag/v0.1.1).
-Files saved by 0.1.1 cannot be opened by 0.1.0; older files open and upgrade automatically.
+Veja a lista completa de alterações e correções nas [notas da versão 0.1.1](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases/tag/v0.1.1). Arquivos salvos na versão 0.1.1 não podem ser abertos na versão 0.1.0; arquivos mais antigos são abertos e atualizados automaticamente.
 
-## Download and install
+## Download e instalação
 
-Get the latest version from the
-[Releases page](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases).
-The installers are **not code-signed** yet, so Windows and macOS warn the first time you open
-them. That is expected; the steps below get past it.
+Baixe a versão mais recente na [página de Releases](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases). Os instaladores ainda **não têm assinatura digital**, então o Windows e o macOS podem exibir um aviso na primeira abertura. Isso é esperado; siga as instruções abaixo para continuar.
 
-- **Windows 10/11 (64-bit):** run `TwistedHarnessDesigner-<version>-setup.exe`. If Windows
-  shows "Windows protected your PC", click **More info**, then **Run anyway**. The installer
-  asks whether to install for you only (no admin rights needed) or for all users, and can
-  make `.tbh` files open in the app. The `-windows-x64.zip` is a portable copy: unzip it
-  and run `bin\twisted-harness-designer.exe`.
-- **macOS 12 or newer (Apple Silicon and Intel):** open the `.dmg` and drag
-  **Twisted Harness Designer** to **Applications**. The first time, macOS says it cannot
-  check the app for malicious software. On macOS 15 and newer, open **System Settings >
-  Privacy & Security**, scroll down and click **Open Anyway**. On macOS 12-14, right-click
-  the app, choose **Open**, then **Open** again.
-- **Linux (64-bit, glibc 2.28 or newer: Ubuntu 20.04+, Debian 10+, Fedora 29+,
-  RHEL/Rocky/Alma 8+, Mint 20+):** download the `.AppImage`, make it executable
-  (`chmod +x TwistedHarnessDesigner-*.AppImage`, or Properties > Permissions in your file
-  manager) and run it. If it complains about FUSE, run it with `--appimage-extract-and-run`,
-  or install FUSE 2 (`sudo apt install libfuse2`, called `libfuse2t64` on Ubuntu 24.04).
+- **Windows 10/11 (64 bits):** execute `TwistedHarnessDesigner-<version>-setup.exe`. Se o Windows mostrar “O Windows protegeu o computador”, clique em **Mais informações** e depois em **Executar assim mesmo**. O instalador permite instalar somente para você (sem precisar de permissões de administrador) ou para todos os usuários, e pode associar os arquivos `.tbh` ao aplicativo. O arquivo `-windows-x64.zip` é uma versão portátil: descompacte-o e execute `bin\twisted-harness-designer.exe`.
+- **macOS 12 ou posterior (Apple Silicon e Intel):** abra o arquivo `.dmg` e arraste **Twisted Harness Designer** para **Aplicativos**. Na primeira abertura, o macOS pode informar que não conseguiu verificar se o aplicativo contém software malicioso. No macOS 15 ou posterior, abra **Ajustes do Sistema > Privacidade e Segurança**, role a tela e clique em **Abrir Mesmo Assim**. No macOS 12 a 14, clique com o botão direito no aplicativo, escolha **Abrir** e confirme novamente em **Abrir**.
+- **Linux (64 bits, glibc 2.28 ou posterior: Ubuntu 20.04+, Debian 10+, Fedora 29+, RHEL/Rocky/Alma 8+, Mint 20+):** baixe o `.AppImage`, torne-o executável (`chmod +x TwistedHarnessDesigner-*.AppImage` ou Propriedades > Permissões no gerenciador de arquivos) e execute-o. Se houver um aviso sobre FUSE, execute com `--appimage-extract-and-run` ou instale o FUSE 2 (`sudo apt install libfuse2`, chamado `libfuse2t64` no Ubuntu 24.04).
 
-## Using the schematic editor
+## Uso do editor de esquema
 
-| Action | How |
+| Ação | Como fazer |
 |---|---|
-| Add a connector / splice | **C** / **S** (or the toolbar) |
-| Change pin count | `−` / `+` in the connector header, or click the number and type (1-999) |
-| Fill pin labels in bulk | Properties > **Pin labels...** (e.g. `A1-A8, B1-B8, C1-C12`) |
-| Edit a pin label or circuit | Double-click it; **Enter** moves down, **Tab** moves across |
-| Add a flying lead / eyelet | **F** / **E** (or the toolbar), then drag from its lead to a pin; set ring terminal, bare end, label and terminal P/N in Properties |
-| Add a ground | **G** (**Place > Add Ground**) adds a GND eyelet; splices and free ends can show a ground, chassis ground or power symbol (Properties) |
-| Outline an assembly | Select items, press **O** (**Place > Add Outline**) and type a title; drag its edge to move it with everything inside, drag the corner handle to resize |
-| Draw a wire | Drag from a pin row to another pin or a splice; drop on empty space for a flying lead |
-| Move a wire end | Select the wire, then drag its end to another pin, splice, flying lead or eyelet (or empty space for a new flying lead) |
-| Wire from a splice | Wire tool (**W**), then drag from the splice |
-| Move items | Drag a connector by its header |
-| Wire a pin by name | Connector Properties > pin table **Wired to** column, or right-click a pin > **Connect Pin To...** (e.g. `ECU : 12`, a splice or flying lead; commas for several) |
-| Edit many pins at once | Select several cells in the pin table, then type, **Delete**, or **Ctrl+C** / **Ctrl+V** |
-| Circuit IDs | Every wire gets one (C001, C002, ...); edit it in Properties. Duplicates show in **Problems** |
-| Color, stripe, gauge | Properties panel; select several wires to change them together |
-| Twisted / shielded cable | Select 2+ wires, right-click > **Make Twisted / Shielded Cable**; set twist, **Add Shield Wire**, built or bought in Properties |
-| Factory wiring (add-on harness) | Tick **Factory wire** / **Factory connector** in Properties: drawn dashed, left out of the BOM and build sheets |
-| Cut a wire to splice in | Right-click the wire > **Cut Wire Here** (asks where along the route); right-click a cut end > **Replace Cut with Splice** |
-| Large connectors | Collapse with the header arrow, or set **Visible rows** to make the box scroll |
-| Rename | **F2** or double-click a title |
-| Find a pin or circuit | **Ctrl+F**, type, **Enter** for the next match |
-| Pan / zoom | Middle-drag (or right-drag / **Space**+drag, set in Preferences) / mouse wheel or pinch (**Ctrl+wheel** over a scrolling connector; Preferences can make the wheel pan and **Ctrl+wheel** zoom), **Ctrl+0** fits |
-| Copy, paste, duplicate, delete | **Ctrl+C**, **Ctrl+V**, **Ctrl+D**, **Delete** |
-| Align / distribute | **Arrange** menu |
+| Adicionar conector / emenda | **C** / **S** (ou use a barra de ferramentas) |
+| Alterar a quantidade de pinos | Use `−` / `+` no cabeçalho do conector ou clique no número e digite (1–999) |
+| Preencher rótulos de pinos em lote | Propriedades > **Rótulos dos pinos...** (por exemplo, `A1-A8, B1-B8, C1-C12`) |
+| Editar o rótulo ou circuito de um pino | Clique duas vezes; **Enter** desce uma linha e **Tab** avança uma coluna |
+| Adicionar fio com terminal livre / terminal olhal | **F** / **E** (ou use a barra de ferramentas), depois arraste o terminal até um pino; defina terminal de anel, extremidade sem terminal, etiqueta e código da peça do terminal em Propriedades |
+| Adicionar terra | **G** (**Posicionar > Adicionar terra**) adiciona um terminal olhal de terra; emendas e extremidades livres também podem mostrar símbolos de terra, terra de chassi ou alimentação (Propriedades) |
+| Contornar um conjunto | Selecione os itens, pressione **O** (**Posicionar > Adicionar contorno**) e digite um título; arraste a borda para mover o contorno com tudo o que estiver dentro e arraste a alça do canto para redimensioná-lo |
+| Desenhar um fio | Arraste a partir de uma linha de pino até outro pino ou uma emenda; solte em uma área vazia para criar um fio com terminal livre |
+| Mover a extremidade de um fio | Selecione o fio e arraste a extremidade até outro pino, emenda, fio com terminal livre ou terminal olhal (ou até uma área vazia para criar um novo fio com terminal livre) |
+| Desenhar a partir de uma emenda | Use a ferramenta Fio (**W**) e arraste a partir da emenda |
+| Mover itens | Arraste o conector pelo cabeçalho |
+| Conectar um pino pelo nome | Propriedades do conector > coluna **Conectado a** da tabela de pinos, ou clique com o botão direito no pino > **Conectar pino a...** (por exemplo, `ECU : 12`, uma emenda ou fio com terminal livre; use vírgulas para vários destinos) |
+| Editar vários pinos de uma vez | Selecione várias células na tabela de pinos e digite, pressione **Delete** ou use **Ctrl+C** / **Ctrl+V** |
+| IDs de circuito | Cada fio recebe um (C001, C002, ...); edite-o em Propriedades. IDs duplicados aparecem em **Problemas** |
+| Cor, listra e bitola | Painel Propriedades; selecione vários fios para alterá-los juntos |
+| Cabo torcido / blindado | Selecione dois ou mais fios, clique com o botão direito > **Montar cabo torcido / blindado**; defina a torção, use **Adicionar fio de blindagem** e indique em Propriedades se será montado ou comprado |
+| Fiação original (chicote acessório) | Marque **Fio original** / **Conector original** em Propriedades: eles são desenhados com linhas tracejadas e ficam fora da lista de materiais e das folhas de montagem |
+| Cortar um fio para fazer uma derivação | Clique com o botão direito no fio > **Cortar fio aqui** (o programa pergunta onde, ao longo da rota); clique com o botão direito na extremidade cortada > **Substituir corte por emenda** |
+| Conectores grandes | Recolha-os pela seta do cabeçalho ou ajuste **Linhas visíveis** para que a caixa role |
+| Renomear | Pressione **F2** ou clique duas vezes no título |
+| Localizar um pino ou circuito | **Ctrl+F**, digite e pressione **Enter** para ir ao próximo resultado |
+| Deslocar / aplicar zoom | Arraste com o botão do meio (ou botão direito / **Espaço** + arrasto, conforme definido em Preferências) / use a roda do mouse ou a pinça (**Ctrl+roda** sobre um conector com rolagem; nas Preferências, a roda pode deslocar e **Ctrl+roda** aplicar zoom); **Ctrl+0** ajusta à janela |
+| Copiar, colar, duplicar e excluir | **Ctrl+C**, **Ctrl+V**, **Ctrl+D**, **Delete** |
+| Alinhar / distribuir | Menu **Organizar** |
 
-## Using the layout editor and wire lengths
+## Uso do editor de layout e comprimentos dos fios
 
-| Action | How |
+| Ação | Como fazer |
 |---|---|
-| Put an item in the layout | **Layout** tab > double-click it in "Not in the layout yet" |
-| Add a branch point | **B** |
-| Draw a branch (segment) | Segment tool (**W**), drag from one point to another, or to empty space for a new branch point, then type its length |
-| Change a branch length | Double-click the segment, or edit it in Properties |
-| Allowances, service loop, rounding | Select nothing; edit the harness settings in Properties |
-| See a wire's cut length | Select the wire: Properties and the status bar show the length and how it was calculated |
-| Fix unrouted wires | **Problems** panel lists them; click one to select it |
-| Place a splice or cut in the loom | Drag it onto a segment or branch point, or type its stub length; **Position Along Bundle...** moves it along the run |
-| Labels and zip ties | Right-click a segment > **Add Label Here** / **Add Zip Tie Here** (or **Add Zip Tie at Branch** on a branch point); drag along the segment; set text, part number and a cover sleeve in Properties |
-| Factory harness | Factory-only parts are faded; **View > Show Factory Harness** hides them. Cut points show their distance from the nearest factory connector |
+| Colocar um item no layout | Aba **Layout** > clique duas vezes no item em “Ainda não está no layout” |
+| Adicionar ponto de derivação | **B** |
+| Desenhar uma derivação (segmento) | Ferramenta Segmento (**W**): arraste de um ponto até outro, ou até uma área vazia para criar um novo ponto de derivação; depois informe o comprimento |
+| Alterar o comprimento de uma derivação | Clique duas vezes no segmento ou edite-o em Propriedades |
+| Sobras, folga de serviço e arredondamento | Não selecione nada; edite as configurações do chicote em Propriedades |
+| Ver o comprimento de corte de um fio | Selecione o fio: Propriedades e a barra de status mostram o comprimento e como ele foi calculado |
+| Corrigir fios não roteados | O painel **Problemas** os lista; clique em um item para selecioná-lo |
+| Posicionar uma emenda ou corte no chicote | Arraste-o até um segmento ou ponto de derivação, ou informe o comprimento do ramal; **Posição ao longo do feixe...** move-o pelo percurso |
+| Etiquetas e abraçadeiras | Clique com o botão direito em um segmento > **Adicionar etiqueta aqui** / **Adicionar abraçadeira aqui** (ou **Adicionar abraçadeira na derivação** em um ponto de derivação); arraste ao longo do segmento e defina o texto, o código da peça e uma capa de revestimento em Propriedades |
+| Chicote original | As peças exclusivas do chicote original ficam esmaecidas; **Exibir > Exibir chicote original** as oculta. Os pontos de corte mostram a distância até o conector original mais próximo |
 
-Branch lengths are what you type, not what you draw: the drawing does not need to be to scale.
+Os comprimentos das derivações são os valores digitados, não o que você desenha: o desenho não precisa estar em escala.
 
-## Highlighting, bundle diameters and sleeving
+## Destaque, diâmetro dos feixes e revestimento
 
-| Action | How |
+| Ação | Como fazer |
 |---|---|
-| See everything connected to something | Select a connector, pin, wire, splice, branch point or segment: related items in both editors stay bright and the rest dims. **Esc** or clicking empty space clears it. Toggle with **View > Highlight Related Items** |
-| Highlight a single pin | Click its row in the connector box |
-| Bundle diameter | In each layout segment's tooltip and properties; **View > Show Bundle Diameters** also shows it on the segment (`~` means some wire sizes are estimated) |
-| Pick sleeving | Select a segment: choose a sleeving type and size, or use the recommended size |
-| Wire types and sleeving sizes | **Edit > Parts Library** |
+| Ver tudo o que está conectado a um item | Selecione um conector, pino, fio, emenda, ponto de derivação ou segmento: os itens relacionados nos dois editores permanecem destacados e os demais ficam esmaecidos. **Esc** ou um clique em uma área vazia limpa o destaque. Ative ou desative em **Exibir > Destacar itens relacionados** |
+| Destacar um único pino | Clique na linha dele dentro da caixa do conector |
+| Diâmetro do feixe | Veja a dica de ferramenta e as propriedades de cada segmento do layout; **Exibir > Exibir diâmetros dos feixes** também mostra o valor no segmento (`~` indica que alguns tamanhos de fio são estimados) |
+| Escolher um revestimento | Selecione um segmento e escolha o tipo e tamanho de revestimento, ou use o tamanho recomendado |
+| Tipos de fio e tamanhos de revestimento | **Editar > Biblioteca de peças** |
 
-## Connector parts library
+## Biblioteca de peças dos conectores
 
-**Edit > Parts Library** has **Connectors** and **Terminals, Seals & Plugs** tabs. Add, edit,
-duplicate or remove parts, or **Import Parts CSV...** (**Save CSV Template...** gives the
-columns; files are read locally). In a connector's Properties, the part number field lists
-library housings: picking one fills in the maker, description, pin count and cavity labels.
-The Terminal, Seal and Plug P/N cells list the parts made for that housing first. The
-**Problems** panel warns when a terminal or seal does not fit the wire's gauge or insulation
-diameter, or a part is not listed for the housing.
+**Editar > Biblioteca de peças** tem as abas **Conectores** e **Terminais, vedações e tampões**. Adicione, edite, duplique ou remova peças, ou use **Importar CSV de peças...** (**Salvar modelo CSV...** fornece as colunas; os arquivos são lidos localmente). Em Propriedades do conector, o campo de código da peça lista as carcaças da biblioteca: ao selecionar uma, o programa preenche fabricante, descrição, quantidade de pinos e rótulos das cavidades. As células de código de peça do terminal, da vedação e do tampão mostram primeiro as peças fabricadas para aquela carcaça. O painel **Problemas** avisa quando um terminal ou vedação não é compatível com a bitola ou o diâmetro do isolamento do fio, ou quando uma peça não está listada para aquela carcaça.
 
-## Bill of materials
+## Lista de materiais
 
-The **BOM** tab is generated live from the design:
+A aba **Lista de materiais** é atualizada automaticamente conforme o projeto:
 
-- **Wire**: grouped by color, stripe, gauge and wire type, with total length and the waste
-  factor from the harness settings. **Cut List**: one row per wire with its circuit ID, cable
-  and cut length (double-click to find the wire).
-- **Cables**: bought cables by part number and length, and shield braid for built shielded
-  cables.
-- **Sleeving**: total length per type and size, with waste (label cover sleeves included).
-- **Parts**: connectors, backshells, terminals (one per wired pin, plus eyelets and ring
-  terminals), seals, cavity plugs (the pin table's Plug P/N column), splices, labels and
-  zip ties / strain relief, counted from the part numbers you enter.
-- **Other Items**: anything else (tape, etc.), added by hand and saved in the file.
+- **Fios:** agrupados por cor, listra, bitola e tipo de fio, com comprimento total e fator de sobra das configurações do chicote. **Lista de corte:** uma linha por fio com seu ID de circuito, cabo e comprimento de corte (clique duas vezes para localizar o fio).
+- **Cabos:** cabos comprados por código da peça e comprimento, e trança de blindagem para cabos blindados montados.
+- **Revestimentos:** comprimento total por tipo e tamanho, incluindo sobra (e as capas de etiquetas).
+- **Peças:** conectores, capas traseiras, terminais (um por pino conectado, além de terminais olhais e de anel), vedações, tampões de cavidade (coluna Código da peça do tampão na tabela de pinos), emendas, etiquetas e abraçadeiras / alívio de tensão, contabilizados a partir dos códigos de peça informados.
+- **Outros itens:** qualquer outro material (fita etc.), adicionado manualmente e salvo no arquivo.
 
-Factory wires and connectors are left out, and so is sleeving on segments that carry only
-factory wires unless you tick **Added in this build (count in BOM)** on the segment.
+Fios e conectores originais não são incluídos. O revestimento de segmentos que levam somente fios originais também fica fora da lista, a menos que você marque **Adicionado nesta montagem (contabilizar na lista de materiais)** no segmento.
 
-Lines missing a part number, unrouted wires and sleeving not in the library are marked with
-a warning. **Export CSV** (or **File > Export BOM**) writes one combined file or one file per
-section, in the harness units.
+Linhas sem código de peça, fios não roteados e revestimentos ausentes da biblioteca são sinalizados com um aviso. **Exportar CSV** (ou **Arquivo > Exportar lista de materiais**) gera um arquivo único ou um arquivo para cada seção, usando as unidades do chicote.
 
-**The parts library shipped with the app is approximate.** Wire outer diameters, sleeving
-sizes and the seed connector, terminal, seal and plug parts are typical values, marked "approx." in the app until you edit them. Check them
-against your manufacturer's datasheets before trusting bundle diameters or sleeving sizes.
+**A biblioteca de peças fornecida com o aplicativo contém valores aproximados.** Os diâmetros externos dos fios, tamanhos de revestimentos e peças iniciais de conectores, terminais, vedações e tampões são valores típicos, marcados como “aprox.” no aplicativo até que você os edite. Confira-os nas fichas técnicas dos fabricantes antes de confiar nos diâmetros dos feixes ou nos tamanhos de revestimento.
 
-## Building from source
+## Compilação a partir do código-fonte
 
-Requirements: Qt 6.8 or newer, CMake 3.21+, Ninja, and a C++20 compiler
-(GCC 11+, Clang 14+, or MSVC 2022). The first configure downloads the
-[miniz](https://github.com/richgel999/miniz) zip library; nothing is downloaded at runtime.
+Requisitos: Qt 6.8 ou posterior, CMake 3.21 ou posterior, Ninja e um compilador C++20 (GCC 11+, Clang 14+ ou MSVC 2022). Na primeira configuração, o projeto baixa a biblioteca de compactação [miniz](https://github.com/richgel999/miniz); nada é baixado durante a execução do aplicativo.
 
 ```sh
 cmake --preset release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.3/<compiler>
@@ -163,34 +117,25 @@ ctest --preset release
 ./build/release/src/app/twisted-harness-designer
 ```
 
-- **Linux:** install Qt with the Qt online installer or your distribution
-  (Ubuntu 24.04 ships Qt 6.4 in `qt6-base-dev`, which is too old; use the installer there).
-- **Windows:** run from a "x64 Native Tools Command Prompt for VS 2022" so Ninja finds MSVC.
-- **macOS:** install Xcode command line tools and Ninja (`brew install ninja`).
+- **Linux:** instale o Qt pelo instalador online do Qt ou pela distribuição (o Ubuntu 24.04 inclui Qt 6.4 em `qt6-base-dev`, que é antigo demais; use o instalador do Qt nesse caso).
+- **Windows:** execute os comandos em um “x64 Native Tools Command Prompt for VS 2022” para que o Ninja encontre o MSVC.
+- **macOS:** instale as ferramentas de linha de comando do Xcode e o Ninja (`brew install ninja`).
 
-Qt Creator can open `CMakeLists.txt` directly and picks up the presets.
+O Qt Creator pode abrir `CMakeLists.txt` diretamente e reconhecer os presets.
 
-How the installers are built is described in [packaging/README.md](packaging/README.md).
+As instruções para criar os instaladores estão em [packaging/README.md](packaging/README.md).
 
-## Help, autosave and keyboard use
+## Ajuda, salvamento automático e atalhos
 
-- **Help > Getting Started** (**F1**) walks through a first harness; **Help > Keyboard
-  Shortcuts** lists every shortcut, generated from the app itself.
-- **Autosave for recovery:** unsaved changes are written to a recovery file every 2 minutes
-  (change it, or turn it off, in **Edit > Preferences**). If the app closes unexpectedly, the
-  next start offers to recover the work; **File > Recover Unsaved Work** shows it again later.
-  Recovery files are removed when you save, and when the app closes normally. The status bar
-  shows the last autosave time, and says so if an autosave fails.
-- **Keyboard:** in either editor, **]** / **[** move between items, arrow keys move the
-  selection (**Shift** for bigger steps), **F2** renames, **Delete** deletes, **Esc** clears.
-  Drawing wires and segments still needs a mouse.
-- **Languages:** the app is ready for translation; see [translations/README.md](translations/README.md).
+- **Ajuda > Primeiros passos** (**F1**) apresenta um primeiro chicote; **Ajuda > Atalhos de teclado** lista todos os atalhos, gerados pelo próprio aplicativo.
+- **Salvamento automático para recuperação:** alterações não salvas são gravadas em um arquivo de recuperação a cada 2 minutos (altere o intervalo ou desative a opção em **Editar > Preferências**). Se o aplicativo fechar inesperadamente, na próxima inicialização será oferecida a recuperação do trabalho; **Arquivo > Recuperar trabalho não salvo** permite acessá-lo novamente depois. Os arquivos de recuperação são removidos quando você salva e quando o aplicativo é fechado normalmente. A barra de status mostra o horário do último salvamento automático e avisa se houver uma falha.
+- **Teclado:** em qualquer um dos editores, **]** / **[** alternam entre itens, as setas movem a seleção (**Shift** amplia o deslocamento), **F2** renomeia, **Delete** exclui e **Esc** limpa a seleção. Para desenhar fios e segmentos, ainda é necessário usar o mouse.
+- **Idiomas:** o aplicativo está preparado para traduções; consulte [translations/README.md](translations/README.md).
 
-## File format
+## Formato dos arquivos
 
-Harness files use the `.tbh` extension: a zip of human-readable JSON documents.
-See [docs/file-format.md](docs/file-format.md).
+Os arquivos de chicote usam a extensão `.tbh`: são arquivos zip com documentos JSON legíveis por pessoas. Consulte [docs/file-format.md](docs/file-format.md).
 
-## License
+## Licença
 
-GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
+GNU General Public License v3.0 ou posterior. Consulte [LICENSE](LICENSE).
