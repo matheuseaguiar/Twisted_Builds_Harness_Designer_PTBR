@@ -17,7 +17,7 @@ Software livre e de código aberto (GPLv3 ou posterior) para projeto de chicotes
 
 **Privacidade:** o aplicativo não faz conexões de rede. Não usa nuvem, contas, telemetria nem verifica atualizações. Seus projetos nunca saem do seu computador.
 
-Status: versão v0.1.1 publicada. Consulte [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) para conhecer o escopo e o roteiro do projeto.
+Programa original: versão v0.1.1. Este fork contém a opção de idioma PT-BR; ainda não há uma versão publicada na página de Releases deste fork. Consulte o [escopo e roteiro do projeto](docs/PROJECT_PLAN.md).
 
 ## Novidades do programa original na versão 0.1.1
 
@@ -29,11 +29,11 @@ Status: versão v0.1.1 publicada. Consulte [docs/PROJECT_PLAN.md](docs/PROJECT_P
 - **Contornos no esquema** para conjuntos, **símbolos de terra, terra de chassi e alimentação** e seleção mais fácil das extremidades dos fios.
 - **Opções de deslocamento e toque:** arrasto com botão direito ou Espaço + arrasto para deslocar, deslocamento com a roda, zoom com pinça e suporte a telas sensíveis ao toque.
 
-Veja a lista completa de alterações e correções nas [notas da versão 0.1.1](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases/tag/v0.1.1). Arquivos salvos na versão 0.1.1 não podem ser abertos na versão 0.1.0; arquivos mais antigos são abertos e atualizados automaticamente.
+As novidades acima pertencem ao programa original. Consulte as [notas da versão 0.1.1 do projeto original](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases/tag/v0.1.1). Arquivos salvos na versão 0.1.1 não podem ser abertos na versão 0.1.0; arquivos mais antigos são abertos e atualizados automaticamente.
 
 ## Download e instalação
 
-Baixe a versão mais recente na [página de Releases](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer/releases). Os instaladores ainda **não têm assinatura digital**, então o Windows e o macOS podem exibir um aviso na primeira abertura. Isso é esperado; siga as instruções abaixo para continuar.
+Os downloads desta versão PT-BR ficam na [aba Ações do fork](https://github.com/matheuseaguiar/Twisted_Builds_Harness_Designer_PTBR/actions/workflows/release.yml): abra a execução mais recente de **Release** e baixe o artefato da plataforma. No momento, há artefatos de Windows e Linux; a execução do macOS ainda não foi concluída. Os arquivos de Ações expiram após um período. A página de [Releases deste fork](https://github.com/matheuseaguiar/Twisted_Builds_Harness_Designer_PTBR/releases) será usada para versões publicadas. Os instaladores não têm assinatura digital; o Windows e o macOS podem exibir um aviso na primeira abertura.
 
 - **Windows 10/11 (64 bits):** execute `TwistedHarnessDesigner-<version>-setup.exe`. Se o Windows mostrar “O Windows protegeu o computador”, clique em **Mais informações** e depois em **Executar assim mesmo**. O instalador permite instalar somente para você (sem precisar de permissões de administrador) ou para todos os usuários, e pode associar os arquivos `.tbh` ao aplicativo. O arquivo `-windows-x64.zip` é uma versão portátil: descompacte-o e execute `bin\twisted-harness-designer.exe`.
 - **macOS 12 ou posterior (Apple Silicon e Intel):** abra o arquivo `.dmg` e arraste **Twisted Harness Designer** para **Aplicativos**. Na primeira abertura, o macOS pode informar que não conseguiu verificar se o aplicativo contém software malicioso. No macOS 15 ou posterior, abra **Ajustes do Sistema > Privacidade e Segurança**, role a tela e clique em **Abrir Mesmo Assim**. No macOS 12 a 14, clique com o botão direito no aplicativo, escolha **Abrir** e confirme novamente em **Abrir**.
