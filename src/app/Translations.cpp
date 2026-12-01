@@ -2,6 +2,7 @@
 #include "Translations.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
@@ -19,7 +20,9 @@ void installTranslators(QCoreApplication &app)
 
     auto *own = new QTranslator(&app);
     const QString base = QStringLiteral("twisted-harness-designer");
-    if (own->load(QLocale(), base, QStringLiteral("_"), QStringLiteral(":/i18n"))
+    const QString external = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("translations"));
+    if (own->load(QLocale(), base, QStringLiteral("_"), external)
+        || own->load(QLocale(), base, QStringLiteral("_"), QStringLiteral(":/i18n"))
         || own->load(base + QStringLiteral("_en"), QStringLiteral(":/i18n")))
         QCoreApplication::installTranslator(own);
     else
