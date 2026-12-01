@@ -1,34 +1,36 @@
-# Translations
+# Traduções
 
-The application is written in English. Every user-visible string goes through Qt's
-translation system (`tr()` / `QCoreApplication::translate`), and translations are built
-into the app as `.qm` files under `:/i18n`.
+O aplicativo foi escrito originalmente em inglês. Todas as mensagens visíveis ao usuário passam
+pelo sistema de tradução do Qt (`tr()` / `QCoreApplication::translate`), e os catálogos são
+compilados no aplicativo como arquivos `.qm` em `:/i18n`.
 
-- `twisted-harness-designer_en.ts` holds only the English **plural forms**
-  ("1 wire" / "2 wires"). It is always loaded when no catalog exists for the user's language.
+- `twisted-harness-designer_en.ts` contém apenas as **formas plurais** em inglês
+  ("1 wire" / "2 wires"). Esse catálogo é carregado quando não existe um catálogo para o idioma
+  do usuário.
 
-## Adding a language
+## Adicionar um idioma
 
-1. In the top-level `CMakeLists.txt`, add the language to `qt_standard_project_setup`:
+1. No `CMakeLists.txt` da raiz, adicione o idioma a `qt_standard_project_setup`:
 
    ```cmake
    qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES de)
    ```
 
-2. Re-configure, then create or refresh the `.ts` files from the sources:
+2. Reconfigure o projeto e gere ou atualize os arquivos `.ts` a partir dos fontes:
 
    ```sh
    cmake --preset debug
    cmake --build --preset debug --target update_translations
    ```
 
-   This writes `translations/twisted-harness-designer_de.ts`.
+   Isso cria `translations/twisted-harness-designer_de.ts`.
 
-3. Translate it with Qt Linguist (`linguist translations/twisted-harness-designer_de.ts`).
-   Keep `%1`, `%2`, `%n` placeholders and fill every plural form.
+3. Traduza o catálogo com o Qt Linguist
+   (`linguist translations/twisted-harness-designer_de.ts`). Preserve os marcadores
+   `%1`, `%2` e `%n` e preencha todas as formas plurais.
 
-4. Build. The `.qm` file is generated and embedded automatically; the app picks the catalog
-   that matches the system language at startup.
+4. Compile o aplicativo. O arquivo `.qm` será gerado e incorporado automaticamente; na
+   inicialização, o aplicativo seleciona o catálogo correspondente ao idioma do sistema.
 
-Run `update_translations` again whenever source strings change; existing translations are
-kept and changed strings are marked unfinished.
+Execute novamente `update_translations` sempre que as mensagens dos fontes mudarem. As traduções
+existentes são mantidas, e as mensagens alteradas são marcadas como não finalizadas.
