@@ -1,29 +1,35 @@
-# Default library (approximate)
+# Biblioteca padrão (valores aproximados)
 
-`library.json` seeds a new user's parts library: typical insulated outer diameters for
-TXL, GXL, SXL (SAE J1128) and FLRY-B (ISO 6722) wire, and common sleeving sizes.
+O arquivo `library.json` fornece valores iniciais à biblioteca de peças de novos usuários:
+diâmetros externos típicos de fios TXL, GXL e SXL (SAE J1128) e FLRY-B (ISO 6722), além de
+tamanhos comuns de revestimentos.
 
-**These numbers are approximate.** They are reasonable starting points, not datasheet
-values. Every entry is marked `"approximate": true` and the app labels it as such until
-the user edits it. Verify against your manufacturer's datasheets before relying on bundle
-diameters or sleeving recommendations.
+**Os valores são aproximados.** São referências iniciais razoáveis, não valores de folhas de
+dados. Cada item está marcado como `"approximate": true`, e o aplicativo o identifica como
+aproximado até que o usuário o edite. Antes de confiar nos diâmetros de feixe ou nas
+recomendações de revestimento, confira as folhas de dados do fabricante.
 
-## Connector parts (unverified)
+## Peças de conectores (não verificadas)
 
-`connectorParts` and `pinParts` seed housings, terminals and cavity plugs for:
+As coleções `connectorParts` e `pinParts` fornecem carcaças, terminais e tampões de cavidade
+para:
 
-- **TE Deutsch DT** (size 16): DT04 receptacles / DT06 plugs, 2, 3, 4, 6, 8 and 12 way;
-  solid and stamped pins and sockets, 114017 sealing plug.
-- **TE Deutsch DTM** (size 20): DTM04 / DTM06, 2 to 12 way; solid contacts, 0413-204-2005 plug.
-- **TE Deutsch DTP** (size 12): DTP04 / DTP06, 2 and 4 way; solid contacts, 114017 plug.
-- **TE AMPSEAL**: 770680-1 (23 way) and 776164-1 (35 way) plugs; 770520-1 / -3 sockets,
-  770678-1 cavity plug.
-- **Molex CMC**: 64323-1029 and 64322-1039 terminals and 64325 cavity plugs only. No CMC
-  housings: their part numbers and mixed cavity layouts could not be confirmed.
+- **TE Deutsch DT** (tamanho 16): carcaças DT04 de receptáculo / DT06 de plugue, de 2, 3, 4, 6,
+  8 e 12 vias; pinos e soquetes maciços ou estampados; tampão de vedação 114017.
+- **TE Deutsch DTM** (tamanho 20): DTM04 / DTM06, de 2 a 12 vias; contatos maciços; tampão
+  0413-204-2005.
+- **TE Deutsch DTP** (tamanho 12): DTP04 / DTP06, de 2 e 4 vias; contatos maciços; tampão 114017.
+- **TE AMPSEAL**: plugues 770680-1 (23 vias) e 776164-1 (35 vias); soquetes 770520-1 / -3;
+  tampão de cavidade 770678-1.
+- **Molex CMC**: somente terminais 64323-1029 e 64322-1039 e tampões de cavidade 64325. Não há
+  carcaças CMC: não foi possível confirmar seus códigos de peça nem a disposição mista das
+  cavidades.
 
-Part numbers and wire ranges were checked against distributor listings (Nov 2026), which
-sometimes disagree with each other (e.g. 0460-202-20141 is listed as 20 AWG, 18-20 AWG and
-20-24 AWG). Every entry is marked `"approximate": true`. **Check the manufacturer's drawing
-before ordering or crimping.** Wedgelocks (Deutsch W2P, W2S, ...) and other housing
-accessories are not cavity parts and are not included. Cavity labels are plain numbers.
-Deutsch DT seals are part of the housing grommet, so DT housings list no seals.
+Os códigos de peça e as faixas de bitola foram conferidos em anúncios de distribuidores
+(novembro de 2026), que às vezes divergem entre si (por exemplo, 0460-202-20141 aparece listado
+para 20 AWG, 18–20 AWG e 20–24 AWG). Todos os itens estão marcados como
+`"approximate": true`. **Confira o desenho do fabricante antes de comprar ou crimpar.**
+As travas de cunha (Deutsch W2P, W2S etc.) e outros acessórios de carcaça não são peças de
+cavidade e não estão incluídos. As identificações das cavidades são números simples.
+As vedações dos conectores Deutsch DT fazem parte do passa-fios da carcaça; por isso, não há
+vedações listadas para as carcaças DT.
