@@ -1,25 +1,29 @@
 # CLAUDE.md
 
-Rules for working in this repository (copied from section 13 of `docs/PROJECT_PLAN.md`).
+Regras de trabalho neste repositório (cópia da seção 13 de `docs/PROJECT_PLAN.md`).
 
-- Read `docs/PROJECT_PLAN.md` first. Do not expand scope beyond the current milestone.
-- Plan before coding on each milestone: list the files you will add/change and ask if anything
-  is ambiguous. Prefer small, reviewable PRs.
-- C++20, Qt 6, CMake. Follow Qt naming conventions. No raw `new`/`delete` outside Qt's parent-child
-  ownership; prefer value types and smart pointers in `tbh_core`.
-- `tbh_core` may link `Qt6::Core` only. Never include Widgets/Gui headers there.
-- No network code, no telemetry, no analytics, no auto-update checks - ever. Build-time downloads
-  (CMake FetchContent) are fine; runtime network access is not.
-- Every user-visible edit is a `QUndoCommand`. Every calculation has unit tests with
-  hand-computed expected values written in comments.
-- Never present seeded library data (wire ODs, sleeving sizes) as authoritative.
-- Every source file carries `// SPDX-License-Identifier: GPL-3.0-or-later`.
-- All user-visible strings use `tr()`.
-- Keep `docs/file-format.md` updated whenever the schema changes, and bump `schemaVersion` with a
-  migration whenever a change is not backward compatible.
-- Run the full test suite before declaring a milestone done. Report what was and was not verified.
+- Leia `docs/PROJECT_PLAN.md` primeiro. Não amplie o escopo além do marco atual.
+- Antes de programar em cada marco, planeje: liste os arquivos que serão adicionados/alterados e
+  pergunte se houver algo ambíguo. Prefira pull requests pequenos e fáceis de revisar.
+- C++20, Qt 6 e CMake. Siga as convenções de nomenclatura do Qt. Não use `new`/`delete` fora da
+  propriedade pai-filho do Qt; prefira tipos por valor e ponteiros inteligentes em `tbh_core`.
+- `tbh_core` pode vincular somente a `Qt6::Core`. Nunca inclua cabeçalhos de Widgets/Gui nessa
+  camada.
+- Nunca adicione código de rede, telemetria, análise de uso ou verificação automática de
+  atualização. Downloads durante a compilação (CMake FetchContent) são permitidos; acesso à rede
+  durante a execução não é.
+- Toda edição visível ao usuário é um `QUndoCommand`. Todo cálculo tem testes unitários com
+  resultados esperados calculados à mão e registrados em comentários.
+- Nunca apresente dados iniciais da biblioteca (diâmetros externos de fios, tamanhos de
+  revestimento) como definitivos.
+- Cada arquivo de código-fonte contém `// SPDX-License-Identifier: GPL-3.0-or-later`.
+- Todo texto visível ao usuário usa `tr()`.
+- Atualize `docs/file-format.md` sempre que o esquema mudar; se a alteração não for compatível
+  com versões anteriores, incremente `schemaVersion` e inclua uma migração.
+- Execute toda a suíte de testes antes de declarar um marco concluído. Informe o que foi e o que
+  não foi verificado.
 
-## Build and test
+## Compilação e testes
 
 ```sh
 cmake --preset debug -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
@@ -27,95 +31,123 @@ cmake --build --preset debug
 ctest --preset debug
 ```
 
-Release build: same commands with the `release` preset. Tests need `QT_QPA_PLATFORM=offscreen`
-(the test presets set it). Optional screenshots for visual checks: set `TBH_SCREENSHOT_DIR` and
-run the `screenshots`/`screenshot` test functions in `tests/app`.
+Para a compilação de versão final, use os mesmos comandos com o preset `release`. Os testes
+precisam de `QT_QPA_PLATFORM=offscreen` (os presets de teste já configuram essa variável).
+Capturas de tela opcionais para inspeção visual: defina `TBH_SCREENSHOT_DIR` e execute as funções
+de teste `screenshots`/`screenshot` em `tests/app`.
 
-## Status (keep this current)
+## Status (manter atualizado)
 
-- M1-M5 done and on `main`. M6 polish done (autosave/recovery, help, accessibility,
-  translations scaffolding). Hands-on testing fixes on `main`: splices inside the loom
-  (type a splice stub's length to place it that far from the connector, or drag it onto the
-  loom), several splices side by side at one loom point (`LayoutNode::sharedRefIds`),
-  Show Bundle Diameters on by default. Split view (View > Split Schematic and Layout, Ctrl+\,
-  side by side or stacked; off by default), Place All for unplaced items, a splice partway
-  along a run labeled with the run's total length on two lines ("N inches total" /
-  "branch length", `calc::spliceRunLengthMm`), and splice stubs placed by distance that walk
-  through forks along the path most of their wires take, all merged to `main`. Splices go anywhere in the loom: a typed distance can end on a bend/fork (the splice takes its place), and a splice dragged, or its lead drawn, onto any segment, branch point or other splice goes there (`LayoutView::placeSpliceOnPoint`/`placeSpliceInSegment`, `stubOfSplice`); a lead drawn onto a segment's middle branches off inside it. Views fit themselves to the drawing when a harness opens, when first shown, and on a sheet switch (`CanvasView::fitWhenShown`; resizes refit until the user zooms, pans or clicks). **M6 packaging merged to `main`** (Release workflow run by hand
-  builds all four files; macOS bundle is `twisted-harness-designer.app` because Qt 6.8's
-  deploy step breaks on spaces, renamed in the dmg): `ci.yml` (PRs/manual only; never add workflows that run on every push) and
-  `release.yml` (on `v*` tag: AppImage built in AlmaLinux 8 for glibc 2.28, Inno Setup
-  installer with per-user/all-users choice + `.tbh` association + portable zip, universal
-  macOS 12+ dmg, ad-hoc signed; draft GitHub Release). Details in `packaging/README.md`.
-  Unsigned by the user's choice. v0.1.0 released; v0.1.1 draft (canvas pan preferences) tagged
-  from branch `canvas-pan-preferences` for testing before merge.
-- M7 printable build package merged to `main`: File > Export Build Package (PDF) writes layout,
-  schematic, cut list (sorted for cutting) and pinout sheets with a title block
-  (`src/app/print/PdfExport.*`, rows from `src/core/bom/BuildSheets.*`); harness `partNumber`.
-- Schematic sheets (KiCad-style pages) merged to `main`: sheet tabs
-  above the schematic (`schematic/SheetTabBar.*`), `Schematic::sheets` plus a `sheetId` on
-  placements and schematic notes (empty = first sheet; no schema bump), off-sheet wire tags
-  (`WireItem::setOffSheet`), sheet edits in `EditOps` (`addSheet`/`removeSheet`/`moveSheet`/
-  `moveToSheet`), PDF prints all sheets side by side then one page per sheet. Items can be
-  shared across sheets (`SchematicPlacement::alsoOn`, paste onto another sheet reuses items by
-  id + label, Place > Add Existing Item to Sheet); wires remember their sheet
-  (`Schematic::wireSheetKey`, rules in `wireSheets()`). Tested by the user.
-- Flying leads, eyelets, ring terminals and bare ends are `FreeEnd` entities (schema 2,
-  `freeEnds.json`; v1 files migrate on open), placed on the schematic like splices
-  (Place > Add Flying Lead F / Add Eyelet E) and wired from their leads. Merged to `main`.
-- Canvas pan preferences (branch `canvas-pan-preferences`, merged to `main` with the v0.1.1
-  features): Edit > Preferences picks
-  an extra pan input (right drag, where a right-click without movement still opens the menu, or
-  Space + left drag; middle drag always pans) and "Scroll wheel pans" (Ctrl+wheel zooms); pinch
-  zooms; touchscreens: one finger = left button, two fingers pinch zoom + pan
-  (`CanvasView::handleTouch`). Panning is intercepted in `CanvasView::viewportEvent` before subclasses see the mouse.
-- **v0.1.1 feature set merged to `main`** (2026-11-18; built on branch `v0.1.1-features`, on `canvas-pan-preferences`;
-  touch pinch/pan, pin table bulk edit + Plug P/N column, circuit IDs, Wired to column /
-  Connect Pin To, connector/terminal/seal/plug library with seed data, CSV import and fit
-  warnings, layout labels with covers, zip ties, backshells/strain relief, cutting a wire
-  (Cut Wire Here / Replace Cut with Splice) and factory wires/connectors left out of the
-  BOM for add-on harnesses; wires remember the splice/free end lead they use, `Wire::leadA/leadB`;
-  schema 3). Since the draft: both cut ends of a cut share one layout point
-  (`LayoutNode::sharedRefIds`, was `sharedSpliceIds`), Cut Wire Here asks the cut's distance
-  along the route, cut points are labeled with the distance from the nearest factory connector,
-  factory-only layout parts are faded (View > Show Factory Harness hides them) and the PDF
-  prints the layout with and without them (plan section 5c). Tester requests (plan section
-  5d): schematic outlines (notes with `frameSize`, Place > Add Outline, O; dragging the edge
-  moves what is inside), ground/chassis/power `symbol` on splices and free ends (Add Ground,
-  G), autosave status in the status bar, wire end handles, renamed circuit text follows its
-  net (`renameCircuitText`), optional circuit text suggestions (off by default). Cuts placed like splices (plan section
-  5e): the two cut ends know each other (`FreeEnd::pairedCutId`) and go to one layout point,
-  which drags/types into a loom like a splice (`isLoomPoint`). Bug review fixes (plan 5f: factory sleeving left out of the
-  BOM unless `addOnSleeving`, unplug clears the plug P/N, labels/ties follow a moved splice) and
-  `main`'s example harness are included. v0.1.1 tagged from `main` for a draft release.
-  Details and decisions: `docs/V0.1.1_PLAN.md`. Twisted / shielded cables (plan 5g): `Cable` entity in `cables.json` (**schema 4**), any number of conductor wires
-  plus an optional shield wire, built or bought, twist take-up setting, Cables BOM tab,
-  `CablePanel`; the conductors are drawn twisting around each other on the schematic
-  as one loose twisted bundle along the whole route past straight leads, kept off other wires'
-  lines (`CableItem`, `WireItem::setLeadsOnly`, plan 5g item f) and along layout bundles (`WireStripe::twist`),
-  helix math in `ui/Twist.*`. Last feature for v0.1.1.
-- Still open (not in any finished milestone): UI for manual wire route overrides (`routeSegmentIds`), keyboard-only wire/segment drawing,
-  translations for languages other than English.
-- User preferences: inches by default (mm/cm optional, set in Edit > Preferences); work on a
-  branch per milestone and merge/push to `main` only when the user says so.
+- M1–M5 concluídos e integrados a `main`. Acabamento do M6 concluído (salvamento automático/
+  recuperação, ajuda, acessibilidade e estrutura de traduções). Correções de testes manuais em
+  `main`: posicionamento de emendas dentro do chicote (digitar o comprimento do rabicho para
+  posicioná-la a essa distância do conector ou arrastá-la até o chicote), várias emendas lado a
+  lado em um mesmo ponto (`LayoutNode::sharedRefIds`), diâmetros do feixe exibidos por padrão.
+  Visualização dividida (**Exibir > Dividir esquema e layout**, Ctrl+\, lado a lado ou
+  empilhados; desativada por padrão), Posicionar todos os itens sem posição, uma emenda no meio
+  do percurso identificada com o comprimento total do percurso em duas linhas ("N inches total" /
+  "branch length", `calc::spliceRunLengthMm`) e posicionamento de rabichos de emenda por
+  distância, percorrendo as bifurcações pelo caminho mais usado pelos fios da emenda; tudo
+  integrado a `main`. Emendas podem ficar em qualquer ponto do chicote: uma distância digitada
+  pode terminar em uma curva/derivação (a emenda ocupa esse ponto), e uma emenda arrastada ou
+  ligada por um rabicho desenhado a qualquer segmento, derivação ou outra emenda é posicionada
+  ali (`LayoutView::placeSpliceOnPoint`/`placeSpliceInSegment`, `stubOfSplice`); um rabicho
+  desenhado até o meio de um segmento cria uma derivação nesse ponto. As visualizações ajustam o
+  desenho à janela ao abrir um chicote, ao serem exibidas pela primeira vez e ao trocar de folha
+  (`CanvasView::fitWhenShown`; redimensionamentos reajustam até que o usuário altere zoom,
+  desloque ou clique). **Empacotamento M6 integrado a `main`** (fluxo Release executado
+  manualmente gera quatro arquivos; o pacote de macOS chama-se `twisted-harness-designer.app`
+  porque a etapa de implantação do Qt 6.8 falha com espaços; o nome foi ajustado no DMG):
+  `ci.yml` (somente pull requests/execuções manuais; nunca adicionar fluxos executados a cada
+  push) e `release.yml` (em tag `v*`: AppImage no AlmaLinux 8 para glibc 2.28, instalador Inno
+  Setup com escolha entre usuário atual/todos + associação `.tbh` + ZIP portátil, DMG universal
+  para macOS 12+, assinado ad hoc; versão do GitHub em rascunho). Detalhes em
+  `packaging/README.md`. Sem assinatura digital por decisão do usuário. v0.1.0 publicada;
+  rascunho v0.1.1 (preferências de deslocamento da tela) criado a partir da branch
+  `canvas-pan-preferences` para teste antes da integração.
+- Pacote de montagem imprimível M7 integrado a `main`: **Arquivo > Exportar pacote de montagem
+  (PDF)** gera layout, esquema, lista de corte (ordenada para corte) e folhas de pinagem com
+  quadro de identificação (`src/app/print/PdfExport.*`, linhas geradas por
+  `src/core/bom/BuildSheets.*)); código de peça do chicote `partNumber`.
+- Folhas do esquema (páginas no estilo KiCad) integradas a `main`: abas de folhas acima do
+  esquema (`schematic/SheetTabBar.*`), `Schematic::sheets` e campo `sheetId` nos
+  posicionamentos e notas do esquema (vazio = primeira folha; sem incremento do esquema),
+  etiquetas de fio para folhas diferentes (`WireItem::setOffSheet`), edição de folhas em
+  `EditOps` (`addSheet`/`removeSheet`/`moveSheet`/`moveToSheet`), PDF imprime todas as
+  folhas lado a lado e depois uma por página. Itens podem ser compartilhados entre folhas
+  (`SchematicPlacement::alsoOn`, colagem em outra folha reutiliza os itens por ID + rótulo,
+  **Posicionar > Adicionar item existente à folha**); fios guardam sua folha
+  (`Schematic::wireSheetKey`, regras em `wireSheets()`). Testado pelo usuário.
+- Rabichos, terminais olhal, terminais de anel e extremidades sem terminal são entidades
+  `FreeEnd` (esquema 2, `freeEnds.json`; arquivos v1 são migrados ao abrir), posicionadas no
+  esquema como emendas (**Posicionar > Adicionar rabicho F / Adicionar terminal olhal E**) e
+  conectadas pelos respectivos terminais. Integrado a `main`.
+- Preferências de deslocamento da tela (branch `canvas-pan-preferences`, integrada a `main`
+  junto com os recursos v0.1.1): **Editar > Preferências** permite escolher uma entrada adicional
+  para deslocar (arrastar com botão direito — um clique sem movimento ainda abre o menu — ou
+  Espaço + arrastar com botão esquerdo; arrastar com botão do meio sempre desloca) e "Roda do
+  mouse desloca" (Ctrl+roda aplica zoom); pinça também aplica zoom; telas sensíveis ao toque:
+  um dedo = botão esquerdo; dois dedos = zoom por pinça + deslocamento
+  (`CanvasView::handleTouch`). O deslocamento é interceptado em
+  `CanvasView::viewportEvent` antes de chegar às subclasses.
+- **Recursos da v0.1.1 integrados a `main`** (18/11/2026; desenvolvidos na branch
+  `v0.1.1-features`, baseada em `canvas-pan-preferences`; zoom/deslocamento por toque, edição
+  em lote da tabela de pinos + coluna Plug P/N, IDs de circuito, coluna Ligado a / Conectar pino a,
+  biblioteca de conectores/terminais/vedações/tampões com dados iniciais, importação CSV e avisos
+  de encaixe, etiquetas de layout com capas, abraçadeiras, capas traseiras/alívio de tração,
+  corte de fios (Cut Wire Here / Replace Cut with Splice) e exclusão de fios/conectores de
+  fábrica da BOM em chicotes complementares; fios guardam o terminal de emenda/extremidade livre
+  utilizado, `Wire::leadA/leadB`; esquema 3). Desde o rascunho: duas extremidades de corte
+  compartilham um ponto de layout (`LayoutNode::sharedRefIds`, antes
+  `sharedSpliceIds`); Cut Wire Here pergunta a distância do corte ao longo do percurso; pontos
+  de corte mostram a distância até o conector de fábrica mais próximo; partes exclusivas do
+  chicote de fábrica no layout ficam esmaecidas (**Exibir > Exibir chicote de fábrica** as oculta)
+  e o PDF imprime o layout com e sem essas partes (seção 5c do plano). Solicitações de testador
+  (seção 5d do plano): contornos no esquema (notas com `frameSize`, **Posicionar > Adicionar
+  contorno**, O; arrastar a borda move o que está dentro), símbolos `symbol` de terra/terra de
+  chassi/alimentação em emendas e extremidades livres (**Adicionar terra**, G), status do
+  salvamento automático na barra, alças nas extremidades dos fios, texto do circuito renomeado
+  acompanha a rede (`renameCircuitText`), sugestões opcionais de texto do circuito (desativadas
+  por padrão). Cortes posicionados como emendas (seção 5e): as extremidades do corte se
+  reconhecem (`FreeEnd::pairedCutId`) e vão para um só ponto de layout, que pode ser arrastado/
+  definido por distância dentro do chicote como uma emenda (`isLoomPoint`). Correções da revisão
+  de erros (seção 5f: revestimento de fábrica fora da BOM, a menos que `addOnSleeving`, desmarcar
+  tampão limpa seu código de peça, etiquetas/abraçadeiras acompanham emenda movida) e exemplo de
+  chicote de `main` estão incluídos. v0.1.1 marcada em `main` para publicação em rascunho.
+  Detalhes e decisões: `docs/V0.1.1_PLAN.md`. Cabos torcidos/blindados (seção 5g):
+  entidade `Cable` em `cables.json` (**esquema 4**), qualquer número de fios condutores e fio
+  de blindagem opcional, montado ou comprado, configuração de adicional de torção, aba Cabos
+  na BOM e `CablePanel`; condutores desenhados como um feixe trançado solto no esquema por todo
+  o percurso além dos terminais retos (`CableItem`, `WireItem::setLeadsOnly`, item f da seção
+  5g), fora das linhas de outros fios, e no feixe do layout (`WireStripe::twist`); cálculo da
+  hélice em `ui/Twist.*`. Último recurso da v0.1.1.
+- Ainda em aberto (fora dos marcos concluídos): interface para substituições manuais do percurso
+  dos fios (`routeSegmentIds`), desenhar fios/segmentos somente pelo teclado, traduções para
+  outros idiomas além do inglês.
+- Preferências do usuário: polegadas por padrão (mm/cm opcionais, configuráveis em **Editar >
+  Preferências**); trabalhar em uma branch por marco e integrar/enviar para `main` somente
+  quando o usuário solicitar.
 
-## Conventions in the code
+## Convenções no código
 
-- Model entities (Connector, Wire, Splice, LayoutNode, LayoutSegment, BomExtra) are edited only
-  through `HarnessModel::insert/update/remove<T>` from undo commands
-  (`app/commands/EntityCommands.h`). Compound edits that must keep references valid live in
-  `app/commands/EditOps.*` (e.g. removing a connector clears layout node refs and deletes its
-  wires). `io::deserializeHarness` rejects dangling references, so every edit must leave a
-  loadable harness.
-- Lengths are stored in mm; display/parse through `ui/Format.h` (`formatLength`, `parseLength`).
-- Calculations live in `tbh_core/calc` and `tbh_core/bom` with hand-calculated tests; the shared
-  fixture is `tests/core/SampleHarness.h`.
-- Translations: QObject classes use `tr()`. Non-QObject files declare a local
-  `class Tr { Q_DECLARE_TR_FUNCTIONS(<context>) };` and call `Tr::tr()` so `lupdate` sees the
-  context. After adding plural (`%n`) strings run the `update_translations` target and fill the
-  English forms in `translations/twisted-harness-designer_en.ts`.
-- Tests that touch QSettings or app data call `QStandardPaths::setTestModeEnabled(true)` and use a
-  `tbh-tests` organization name. Tests that create a `MainWindow` must clear
-  `Autosave::recoveryDirectory()` first, or a leftover recovery file opens a modal dialog.
-- Selection is shared across views via `SelectionModel`; highlight/dim is driven by
-  `Highlighter` from it. Scenes never own data.
+- Entidades do modelo (Connector, Wire, Splice, LayoutNode, LayoutSegment, BomExtra) só são
+  editadas por `HarnessModel::insert/update/remove<T>` a partir de comandos de desfazer
+  (`app/commands/EntityCommands.h`). Edições compostas que precisam manter referências válidas
+  ficam em `app/commands/EditOps.*` (por exemplo, remover um conector limpa referências de nós
+  do layout e exclui seus fios). `io::deserializeHarness` rejeita referências pendentes; cada
+  edição precisa manter o chicote carregável.
+- Comprimentos são armazenados em mm; exibir/interpretar por `ui/Format.h`
+  (`formatLength`, `parseLength`).
+- Cálculos ficam em `tbh_core/calc` e `tbh_core/bom`, com testes calculados à mão; fixture
+  compartilhada: `tests/core/SampleHarness.h`.
+- Traduções: classes QObject usam `tr()`. Arquivos sem QObject declaram uma classe local
+  `class Tr { Q_DECLARE_TR_FUNCTIONS(<context>) };` e chamam `Tr::tr()` para que o
+  `lupdate` reconheça o contexto. Depois de adicionar mensagens no plural (`%n`), executar o
+  alvo `update_translations` e preencher as formas em inglês em
+  `translations/twisted-harness-designer_en.ts`.
+- Testes que usam QSettings ou dados do aplicativo chamam
+  `QStandardPaths::setTestModeEnabled(true)` e usam o nome de organização `tbh-tests`. Testes
+  que criam `MainWindow` devem limpar `Autosave::recoveryDirectory()` primeiro; caso contrário,
+  um arquivo de recuperação remanescente abrirá um diálogo modal.
+- A seleção é compartilhada entre visualizações por `SelectionModel`; destaque/esmaecimento é
+  controlado por `Highlighter`. As cenas não são proprietárias dos dados.
