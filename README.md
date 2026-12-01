@@ -1,5 +1,14 @@
 # Twisted Builds Harness Designer
 
+> Esta é uma versão de idioma PT-BR do [Twisted Builds Harness Designer original](https://github.com/twisted-builds-llc/Twisted_Builds_Harness_Designer), desenvolvido pela equipe Twisted Builds LLC. Este fork mantém o programa e sua licença original e acrescenta a localização para português brasileiro.
+
+## Diferenças desta versão PT-BR
+
+- Catálogo de tradução da interface e configuração do idioma `pt_BR` na compilação.
+- README e apresentação do repositório em português brasileiro.
+
+Diferenças futuras em relação ao projeto original serão registradas nesta seção.
+
 <img width="2559" height="1397" alt="Esquema" src="https://github.com/user-attachments/assets/f354d544-e4c4-4515-aaaf-3e0b3e7c9ec8" />
 
 <img width="2560" height="1397" alt="Layout" src="https://github.com/user-attachments/assets/648d03e0-40a8-490d-9cf6-9f4af6faed8a" />
@@ -10,7 +19,7 @@ Software livre e de código aberto (GPLv3 ou posterior) para projeto de chicotes
 
 Status: versão v0.1.1 publicada. Consulte [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) para conhecer o escopo e o roteiro do projeto.
 
-## Novidades da versão 0.1.1
+## Novidades do programa original na versão 0.1.1
 
 - **Cabos torcidos e blindados:** agrupe fios em um par torcido (ou com qualquer quantidade de condutores), adicione um fio de blindagem e indique se o cabo será montado ou comprado. O esquema mostra os condutores trançados entre si; os comprimentos de corte incluem o acréscimo pela torção, e os cabos comprados têm uma linha própria na lista de materiais.
 - **Biblioteca de conectores, terminais, vedações e tampões**, com peças iniciais (Deutsch DT/DTM/DTP, TE AMPSEAL e Molex CMC), importação CSV, seleção de peças no painel do conector e avisos de compatibilidade.
